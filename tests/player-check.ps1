@@ -1,0 +1,110 @@
+$ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+Set-Location $env:RUNNER_TEMP
+function Fetch([string]$url,[string]$to,[string]$expected){
+  & curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 12 --max-time 75 --retry 1 -o $to $url
+  if($LASTEXITCODE -ne 0){throw "download failed $to code $LASTEXITCODE"}
+  if((Get-FileHash -Algorithm SHA256 $to).Hash -ne $expected){throw "digest mismatch $to"}
+  Write-Host "AUDIT verified $to size=$((Get-Item $to).Length)"
+}
+function InstallApp($name,$url,$hash,$cmd){
+  try {
+    $path=Join-Path $PWD "$name-setup.exe"
+    Fetch $url $path $hash
+    $sign=Get-AuthenticodeSignature $path
+    Write-Host "AUDIT $name publisher=$($sign.SignerCertificate.GetNameInfo('SimpleName',$false)) status=$($sign.Status)"
+    $task=Start-Process -FilePath $path -ArgumentList $cmd -PassThru
+    if($task.WaitForExit(42000)){Write-Host "AUDIT $name installer exit=$($task.ExitCode)"}else{Write-Host "AUDIT $name installer still running"}
+  }catch{Write-Host "AUDIT $name blocked $($_.Exception.Message)"}
+}
+function Bridge($path,[string]$body){
+  try{
+    $v=Invoke-RestMethod -Uri "http://127.0.0.1:19380/$path" -Method Post -Headers @{Origin="http://127.0.0.1:19378";"X-Topstar-Studio"="51"} -ContentType "text/plain;charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 28
+    return ,$v
+  }catch{Write-Host "AUDIT $path unavailable $($_.Exception.Message)";return $null}
+}
+function Locate($name){
+  $x=Get-Process -Name $name -ErrorAction SilentlyContinue|Select-Object -First 1
+  if($x.Path){return $x.Path}
+  foreach($dir in @("$env:ProgramFiles\Tencent",([Environment]::GetFolderPath('ProgramFilesX86')+'\Tencent'),"$env:LOCALAPPDATA\Tencent","$env:APPDATA\Tencent","$env:RUNNER_TEMP\$name")){
+    if(Test-Path $dir){$f=Get-ChildItem -LiteralPath $dir -Recurse -File -Filter "$name.exe" -ErrorAction SilentlyContinue|Select-Object -First 1
+      if($f){return $f.FullName}}
+  }
+  return $null
+}
+function CheckPlayer($name,$n){
+  $file=Locate $name
+  if(!$file){Write-Host "AUDIT $name executable not found";return}
+  Write-Host "AUDIT $name actual version=$((Get-Item $file).VersionInfo.FileVersion)"
+  if(!(Get-Process -Name $name -ErrorAction SilentlyContinue)){
+    $null=Start-Process -FilePath $file -WorkingDirectory (Split-Path $file)
+  }
+  Start-Sleep -Seconds 8
+  $apps=@(Get-Process -Name $name -ErrorAction SilentlyContinue)
+  $wins=@($apps|Where-Object MainWindowHandle -ne 0)
+  Write-Host "AUDIT $name processes=$($apps.Count) visible=$($wins.Count) responding=$($wins.Responding -join ',')"
+  foreach($win in $wins){
+    $e=[Windows.Automation.AutomationElement]::FromHandle($win.MainWindowHandle)
+    if($null -eq $e){continue}
+    $nodes=$e.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+    $known=@();$count=0
+    foreach($node in $nodes){
+      if(++$count -gt 400){break}
+      try{$s=$node.Current.Name;if($s -match '^(登录|立即登录|扫码登录|请登录|已点伴奏|我要点歌|打开本地歌曲|本地和下载|本地音乐|播放列表|K歌|播放|下一首|登录后使用|QQ登录|微信登录|搜索|同意|不同意|隐私保护提示|两只老虎)$'){$known+=$s}}catch{}
+    }
+    Write-Host "AUDIT $name UIA nodes=$($nodes.Count) recognized=$(($known|Select-Object -Unique) -join ',')"
+  }
+  $selected=Bridge source $n
+  $list=Bridge playerlist $n
+  $scan=Bridge readscreen $n
+  Write-Host "AUDIT $name source=$($selected.active) waiting=$($selected.waiting) UIA rows=$($list.Count) OCR rows=$($scan.Count)"
+  if($n -eq 2){
+    foreach($song in @('OrbitAlpha','OrbitBeta')){
+      $wav=Join-Path $PWD "$song.wav"
+      $w=[IO.BinaryWriter]::new([IO.File]::Create($wav))
+      $rate=22050;$bytes=2*$rate*25
+      $w.Write([Text.Encoding]::ASCII.GetBytes('RIFF'));$w.Write([int](36+$bytes));$w.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '));$w.Write([int]16);$w.Write([int16]1);$w.Write([int16]1);$w.Write([int]$rate);$w.Write([int]($rate*2));$w.Write([int16]2);$w.Write([int16]16);$w.Write([Text.Encoding]::ASCII.GetBytes('data'));$w.Write([int]$bytes)
+      $hz=if($song -eq "OrbitAlpha"){440}else{330}
+      for($i=0;$i -lt $rate*25;$i++){$w.Write([int16](2000*[Math]::Sin(6.283185*$hz*$i/$rate)))}
+      $w.Close()
+      Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
+      Start-Sleep -Seconds 5;Observe $n $song
+    }
+    $ch=Bridge playpick '{"source":2,"title":"OrbitAlpha","artist":""}'
+    Write-Host "AUDIT QQMusic requested OrbitAlpha result=$($ch.result)"
+    Start-Sleep -Seconds 3;Observe $n "OrbitAlpha"
+  }else{
+    $ch=Bridge playpick '{"source":4,"title":"两只老虎","artist":""}'
+    Write-Host "AUDIT WeSing requested title result=$($ch.result)"
+    Start-Sleep -Seconds 4;Observe $n "两只老虎"
+  }
+}
+function Observe($n,$title){
+  1..3|ForEach-Object {
+    $a=Bridge studio status
+    try{
+      $track=Invoke-RestMethod 'http://127.0.0.1:9863/api/query/track' -TimeoutSec 3
+      $progress=Invoke-RestMethod 'http://127.0.0.1:9863/api/query/progress' -TimeoutSec 3
+      $player=Invoke-RestMethod 'http://127.0.0.1:9863/api/query/player' -TimeoutSec 3
+      $ok=($track.title -eq $title -or $track.title -eq "$title.wav")
+      Write-Host "AUDIT observe platform=$($a.Platform) audioApp=$($a.Signal.App) sound=$($a.Signal.Sound) systemTitleMatch=$($a.Signal.Title -eq $title) trackMatch=$ok hasSong=$($player.hasSong) paused=$($player.isPaused) progressMs=$($progress.progress)"
+    }catch{Write-Host "AUDIT Now Playing not available $($_.Exception.Message)"}
+    Start-Sleep -Milliseconds 1100
+  }
+}
+Write-Host "AUDIT OS=$((Get-CimInstance Win32_OperatingSystem).Caption) session=$((Get-Process -Id $PID).SessionId)"
+try{Start-Service AudioEndpointBuilder;Start-Service AudioSrv}catch{Write-Host "AUDIT audio service $($_.Exception.Message)"}
+Write-Host "AUDIT active sound hardware=$(@(Get-CimInstance Win32_SoundDevice).Count) endpoints=$(@(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue).Count)"
+try{
+  Fetch 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/studio-v5.6.0/TOPSTAR_Studio_5.6.0.exe' 'Studio.exe' 'ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c'
+  $studio=Start-Process -FilePath (Resolve-Path 'Studio.exe') -PassThru
+}catch{Write-Host "AUDIT Studio failed $($_.Exception.Message)"}
+InstallApp WeSing 'https://d3g.qq.com/musicapp/kge/17174/WeSing_V1_WIN_KG_2.21.170_0319_GW_D.exe' 'D292FCBC8B04D7439600C84C03D25048827D714A21FDDA5F243BC80D48FFD423' ('/s -d="'+$PWD+'\WeSing"')
+InstallApp QQMusic 'https://c.y.qq.com/cgi-bin/file_redirect.fcg?bid=dldir&file=ecosfile%2Fmusic_clntupate%2Fpc%2Fother%2FQQMusic_Setup_2222.exe&sign=1-b8b7717ca56925682c96630879508d7f0868b3ee8999d33a7db7e19299adf01b-69eb199f' 'FB0EF24D347AFF281722E68139727DAE548804907040AC0B17B17C562F2599F1' ('silence=1 runafterinstall=no installdir="'+$PWD+'\QQMusic"')
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$initial=Bridge studio status
+Write-Host "AUDIT Studio state=$($initial.State) NP=$($initial.Version)"
+foreach($app in @("WeSing","QQMusic")){
+  try{if($app -eq "WeSing"){CheckPlayer $app 4}else{CheckPlayer $app 2}}catch{Write-Host "AUDIT $app test interrupted $($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"}
+}
+Write-Host "AUDIT Test run finished. No client is certified by process startup alone."
