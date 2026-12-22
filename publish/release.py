@@ -34,11 +34,16 @@ def build(manifest, root, parts):
 if __name__=='__main__':
     m=json.loads(Path('publish/release.json').read_text())
     check(os.environ.get('GITHUB_REPOSITORY')==repo and os.environ.get('GITHUB_ACTOR')=='oldfoxzhu-max','Owner required')
-    check(re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',m['tag']),'Version')
+    check(re.fullmatch(r'(?:studio-)?v[0-9]+\.[0-9]+\.[0-9]+',m['tag']),'Version')
     check(re.fullmatch(r'[0-9a-f]{40}',m['payload']),'Payload')
+    studio=m['tag'].startswith('studio-v')
+    if studio:
+        check(len(m['items'])==1 and m['items'][0]['name']=='TOPSTAR_Studio_'+m['tag'][8:]+'.exe','Studio version')
     subprocess.run(['git','fetch','--quiet','--no-tags','--depth=1','origin',m['payload']],check=True)
     files=build(m,Path('dist'),lambda part: subprocess.check_output(['git','cat-file','blob',part]))
     print('All assets verified',flush=True)
-    gh('release','create',m['tag'],*[str(f) for f in files],'--repo',repo,'--target',os.environ['GITHUB_SHA'],'--title','TOP STAR 明日之星 · '+m['tag'],'--notes-file','publish/notes.md')
+    title = 'TOPSTAR Studio · '+m['tag'][8:] if studio else 'TOP STAR 明日之星 · '+m['tag']
+    notes = 'publish/studio.md' if studio else 'publish/notes.md'
+    gh('release','create',m['tag'],*[str(f) for f in files],'--repo',repo,'--target',os.environ['GITHUB_SHA'],'--title',title,'--notes-file',notes,*(['--latest=false'] if studio else []))
     print('Published',gh('release','view',m['tag'],'--repo',repo,'--json','url','--jq','.url'))
 
