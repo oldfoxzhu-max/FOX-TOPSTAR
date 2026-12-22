@@ -71,3 +71,37 @@ jobs:
           if((Get-ChildItem -LiteralPath $dir -Force -Filter '.topstar-*').Count -ne 0){throw 'Update leftovers'}
           [void]$live.CloseMainWindow()
           if(!$live.WaitForExit(15000)){throw 'Could not close test client'}
+          $fixture=(Resolve-Path 'checks/upgrade-client.exe').Path
+          $original=(Get-FileHash $fixture).Hash
+          if($original -ne '8f26d13ac00940139c4eee856d22c511e973a0a1f41a6064725406d6fe587bcf'){throw 'Invalid fixture'}
+          $candidate=Join-Path $dir 'candidate.exe'
+          Copy-Item $new $candidate
+          $auto=Join-Path $dir 'QA-双击启动 TOPSTAR.exe'
+          Copy-Item $fixture $auto
+          $test=Start-Process -FilePath $auto -ArgumentList '--exercise' -WorkingDirectory $dir -PassThru
+          if(!$test.WaitForExit(23000) -or $test.ExitCode -ne 0){throw "Handoff error $($test.ExitCode)"}
+          Write-Output 'PASS Refused bad hash and incorrect file version, real inherited handle handoff completed'
+          for($i=0;$i -lt 220;$i++){
+            if(((Get-FileHash $auto).Hash -eq $wanted) -and ((Get-ChildItem $dir -Force -Filter '.topstar-*').Count -eq 0)){break}
+            Start-Sleep -Milliseconds 120
+          }
+          $restarted=Get-Process | Where-Object {$_.Path -eq $auto}
+          if(!$restarted -or (Get-FileHash $auto).Hash -ne $wanted){throw 'Automatic update did not restart from the original path'}
+          Write-Output 'PASS Automatic restart on a path with spaces and Chinese characters'
+          [void]$restarted.CloseMainWindow()
+          if(!$restarted.WaitForExit(15000)){throw 'Test client did not exit'}
+          $fail=Join-Path $dir 'QA-recovery.exe'
+          Copy-Item $fixture $fail
+          $notice=Join-Path $env:LOCALAPPDATA 'TOPSTAR\Desktop\SDK-1.0.4402.50\NOTICE.txt'
+          $lock=[IO.File]::Open($notice,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::None)
+          try {
+            $test=Start-Process -FilePath $fail -ArgumentList '--exercise' -WorkingDirectory $dir -PassThru
+            if(!$test.WaitForExit(20000) -or $test.ExitCode -ne 0){throw "Rollback handoff failure $($test.ExitCode)"}
+            $watch=Get-Process | Where-Object {$_.Path -eq $candidate}
+            if(!$watch){throw 'Recovery monitor did not start'}
+            $warning=Get-TestWindow '#32770' '明日之星 · 桌面更新' $watch.Id
+            if((Get-FileHash $fail).Hash -ne $original){throw 'Failed to restore old contents'}
+            [void][UIProbe]::PostMessage($warning,273,1,0)
+            if(!$watch.WaitForExit(5000)){throw 'Recovery monitor did not exit'}
+            Write-Output 'PASS Forced WebView initialization failure and checked rollback bytes'
+          } finally {$lock.Dispose()}
