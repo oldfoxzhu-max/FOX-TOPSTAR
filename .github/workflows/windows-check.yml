@@ -28,19 +28,21 @@ jobs:
           '@
           $new=(Resolve-Path 'packages/TOPSTAR_Desktop_1.4.0_Win64.exe').Path
           $wanted=(Get-FileHash -Algorithm SHA256 $new).Hash
-          if ($wanted -ne 'f62f45e0da0868c72578f32800f67a38c4abd18c3113956c40025729070e62d0') { throw "Unexpected candidate" }
-          $dir=Join-Path $env:RUNNER_TEMP 'TOP STAR 更新检查'
+          if ($wanted -ne 'eba4e6bbbbc4780b1f53892275815e59580b9d90a5bba463656b550b7f223df1') { throw "Unexpected candidate" }
+          $dir=Join-Path $env:RUNNER_TEMP 'TOP STAR update check'
           New-Item -ItemType Directory -Path $dir | Out-Null
           $zip=Join-Path $dir 'previous.zip'
           Invoke-WebRequest -Uri 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.3.1/TOPSTAR_Desktop_1.3.1.zip' -OutFile $zip
           Expand-Archive -Path $zip -DestinationPath $dir
-          $target=(Get-ChildItem $dir -Filter '*.exe')[0].FullName
+          $target=Join-Path $dir 'TOP STAR.exe'
+          Rename-Item -LiteralPath (Get-ChildItem $dir -Filter '*.exe')[0].FullName -NewName 'TOP STAR.exe'
+          Write-Output $target
           $previous=(Get-FileHash $target).Hash
           if($previous -ne '074eec6cb674c17b51644a62f353fc8ea8333dec8daebc878c1cfd69408a32a4'){throw "Unexpected previous version"}
-          $lnk=Join-Path $dir '工作台.lnk'
+          $lnk=Join-Path $dir 'TOP STAR.lnk'
           $shell=New-Object -ComObject WScript.Shell
           $link=$shell.CreateShortcut($lnk)
-          $link.TargetPath=$target
+          $link.TargetPath=[string]$target
           $link.Save()
           $shortcutHash=(Get-FileHash $lnk).Hash
           function Get-TestWindow([string]$class,[string]$caption,[int]$owner){
