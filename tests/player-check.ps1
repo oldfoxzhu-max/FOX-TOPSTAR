@@ -74,24 +74,10 @@ function CheckPlayer($name,$n){
       $w.Close()
       Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
       Start-Sleep -Seconds 5;Observe $n $song
-      $roots=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
-      $pids=(Get-Process -Name QQMusic).Id
-      foreach($root in $roots){
-        if($root.Current.ProcessId -notin $pids -or $root.Current.BoundingRectangle.Height -lt 300){continue}
-        $nodes=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
-        foreach($node in $nodes){
-         try{
-          $c=$node.Current
-          if($c.IsOffscreen -or $c.IsPassword){continue}
-          $y=[int]($c.BoundingRectangle.Top-$root.Current.BoundingRectangle.Top)
-          $x=[int]($c.BoundingRectangle.Left-$root.Current.BoundingRectangle.Left)
-          if($y -gt ($root.Current.BoundingRectangle.Height-100) -or $c.Name -match 'Orbit|暂停|上一首|下一首|进度|播放列表'){
-            $safe=([string]$c.Name) -replace '[^A-Za-z0-9:：/ .()上下首一曲播放暂停继续进度列表音量歌快慢本地单循环模式顺序随机开关查看已点伴奏-]','x'
-            Write-Host "AUDIT ui $x $y $($c.BoundingRectangle.Width)x$($c.BoundingRectangle.Height) $($c.ControlType.ProgrammaticName) $safe $($node.GetSupportedPatterns().ProgrammaticName -join ',')"
-          }
-         }catch{}
-        }
-      }
+      $t=Bridge playerclock 2
+      Write-Host "AUDIT UIA elapsed=$($t.sec) duration=$($t.dur)"
+      $env:TOPSTAR_READER_PLAYER='2'
+      & powershell.exe -NoProfile -NonInteractive -File "$env:GITHUB_WORKSPACE\tests\look.ps1"
       $real=Bridge playerlist 2
       foreach($row in $real){
        $safe=($row|ConvertTo-Json -Compress) -replace '[^0-9:：/ .,-]','x'
@@ -100,6 +86,14 @@ function CheckPlayer($name,$n){
       $tt=(Invoke-RestMethod 'http://127.0.0.1:9863/api/query/track').title
       Write-Host "AUDIT np-title=$($tt -replace '[^A-Za-z ().-]','x')"
       ReadWindow $name
+    }
+    foreach($action in @("Pause","Resume","Seek","Rewind")){
+      & powershell.exe -NoProfile -NonInteractive -File "$env:GITHUB_WORKSPACE\tests\look.ps1" $action
+      Start-Sleep -Seconds 3
+      $t=Bridge playerclock 2
+      $s=Stage
+      $time=$s.sec + [int]$s.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$s.at)/1000
+      Write-Host "AUDIT CONTROL action=$action ui=$($t.sec) elapsed=$time phase=$($s.phase) duration=$($s.dur)"
     }
     $ch=Bridge playpick '{"source":2,"title":"OrbitAlpha","artist":""}'
     Write-Host "AUDIT QQMusic requested OrbitAlpha result=$($ch.result)"
@@ -157,7 +151,7 @@ function Observe($n,$title){
       $s=Stage
       $t=Media 8 $s.r.title
       if($s){$elapsed=($s.sec + [int]$s.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$s.at)/1000)}else{$elapsed=0}
-      Write-Host "AUDIT compares requested=$(Label $title) Windows=$(Label $a.Signal.Title) NP=$(Label $track.title) stage=$(Label $s.r.title) onAir=$($s.play) pos=$([math]::Round($elapsed,2)) dur=$($s.dur) noSong=$($s.r.noMusic) timeline=$($t.time) timelineDur=$($t.duration)"
+      Write-Host "AUDIT compares requested=$(Label $title) Windows=$(Label $a.Signal.Title) NP=$(Label $track.title) stage=$(Label $s.r.title) onAir=$($s.play) pos=$([math]::Round($elapsed,2)) dur=$($s.dur) phase=$($s.phase) noSong=$($s.r.noMusic) timeline=$($t.time) timelineDur=$($t.duration)"
       Write-Host "AUDIT observe platform=$($a.Platform) audioApp=$($a.Signal.App) sound=$($a.Signal.Sound) systemTitleMatch=$($a.Signal.Title -eq $title) trackMatch=$ok hasSong=$($player.hasSong) paused=$($player.isPaused) progressMs=$($progress.progress)"
     }catch{Write-Host "AUDIT Now Playing not available $($_.Exception.Message)"}
     Start-Sleep -Milliseconds 1100
@@ -231,8 +225,10 @@ try {
 Write-Host "AUDIT active sound hardware=$(@(Get-CimInstance Win32_SoundDevice).Count) endpoints=$(@(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue).Count)"
 try{
   Fetch 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/studio-v5.6.0/TOPSTAR_Studio_5.6.0.exe' 'Studio.exe' 'ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c'
+  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe 'cd88ec6b84526647b3d1753e8a610604d1831366c63019ff9aba999d4a503b6a'
+  if($LASTEXITCODE -ne 0){throw "Build validation failed"}
   $studio=Start-Process -FilePath (Resolve-Path 'Studio.exe') -PassThru
-}catch{Write-Host "AUDIT Studio failed $($_.Exception.Message)"}
+}catch{throw "Studio failed $($_.Exception.Message)"}
 InstallApp WeSing 'https://d3g.qq.com/musicapp/kge/17174/WeSing_V1_WIN_KG_2.21.170_0319_GW_D.exe' 'D292FCBC8B04D7439600C84C03D25048827D714A21FDDA5F243BC80D48FFD423' ('/s -d="'+$PWD+'\WeSing"')
 InstallApp QQMusic 'https://c.y.qq.com/cgi-bin/file_redirect.fcg?bid=dldir&file=ecosfile%2Fmusic_clntupate%2Fpc%2Fother%2FQQMusic_Setup_2222.exe&sign=1-b8b7717ca56925682c96630879508d7f0868b3ee8999d33a7db7e19299adf01b-69eb199f' 'FB0EF24D347AFF281722E68139727DAE548804907040AC0B17B17C562F2599F1' ('silence=1 runafterinstall=no installdir="'+$PWD+'\QQMusic"')
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
@@ -241,5 +237,5 @@ Write-Host "AUDIT Studio state=$($initial.State) NP=$($initial.Version)"
 foreach($app in @("WeSing","QQMusic")){
   try{if($app -eq "WeSing"){CheckPlayer $app 4}else{CheckPlayer $app 2}}catch{Write-Host "AUDIT $app test interrupted $($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"}
 }
-Write-Host "AUDIT Diagnostics only. No client is certified by process startup alone."
+Write-Host "AUDIT Diagnostic run only. No client is certified by process startup alone."
 exit 0
