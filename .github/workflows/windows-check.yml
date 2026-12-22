@@ -1,0 +1,71 @@
+name: Check TOP STAR Windows upgrade
+on:
+  push:
+    branches: [packages-v1.4.0]
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'oldfoxzhu-max/FOX-TOPSTAR' && github.actor == 'oldfoxzhu-max'
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify portable executable and update an isolated test copy
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class UIProbe {
+             [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+             [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out int pid);
+             [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w,IntPtr l);
+          }
+          '@
+          $new=(Resolve-Path 'packages/TOPSTAR_Desktop_1.4.0_Win64.exe').Path
+          $wanted=(Get-FileHash -Algorithm SHA256 $new).Hash
+          if ($wanted -ne 'f62f45e0da0868c72578f32800f67a38c4abd18c3113956c40025729070e62d0') { throw "Unexpected candidate" }
+          $dir=Join-Path $env:RUNNER_TEMP 'TOP STAR 更新检查'
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          $zip=Join-Path $dir 'previous.zip'
+          Invoke-WebRequest -Uri 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.3.1/TOPSTAR_Desktop_1.3.1.zip' -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir
+          $target=(Get-ChildItem $dir -Filter '*.exe')[0].FullName
+          $previous=(Get-FileHash $target).Hash
+          if($previous -ne '074eec6cb674c17b51644a62f353fc8ea8333dec8daebc878c1cfd69408a32a4'){throw "Unexpected previous version"}
+          $lnk=Join-Path $dir '工作台.lnk'
+          $shell=New-Object -ComObject WScript.Shell
+          $link=$shell.CreateShortcut($lnk)
+          $link.TargetPath=$target
+          $link.Save()
+          $shortcutHash=(Get-FileHash $lnk).Hash
+          function Get-TestWindow([string]$class,[string]$caption,[int]$owner){
+            for($i=0;$i -lt 140;$i++){
+              $h=[UIProbe]::FindWindow($class,$caption)
+              $p=0
+              if($h -ne 0){[void][UIProbe]::GetWindowThreadProcessId($h,[ref]$p); if($p -eq $owner){return $h}}
+              Start-Sleep -Milliseconds 100
+            }
+            throw "Missing window for PID $owner / $caption"
+          }
+          $old=Start-Process -FilePath $target -PassThru
+          $main=Get-TestWindow 'TopStarWhite_12' 'TOP STAR  ·  明日之星' $old.Id
+          Write-Output 'Launched previous desktop'
+          Start-Sleep -Seconds 4
+          $worker=Start-Process -FilePath $new -PassThru
+          $dialog=Get-TestWindow '#32770' '明日之星 · 桌面更新' $worker.Id
+          [void][UIProbe]::PostMessage($dialog,273,6,0)
+          if(!$old.WaitForExit(30000)){throw 'Previous client did not exit'}
+          if(!$worker.WaitForExit(52000)){throw 'Update did not finish'}
+          if((Get-FileHash $target).Hash -ne $wanted){throw 'Not replaced'}
+          if((Get-FileHash $lnk).Hash -ne $shortcutHash){throw 'Shortcut changed'}
+          $live=Get-Process | Where-Object {$_.Path -eq $target}
+          if(!$live){throw 'Restart failed'}
+          Write-Output 'PASS Previous client exited, new client started, executable path and shortcut preserved'
+          if((Get-ChildItem -LiteralPath $dir -Force -Filter '.topstar-*').Count -ne 0){throw 'Update leftovers'}
+          [void]$live.CloseMainWindow()
+          if(!$live.WaitForExit(15000)){throw 'Could not close test client'}
