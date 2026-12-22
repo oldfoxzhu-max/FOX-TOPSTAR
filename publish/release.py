@@ -26,7 +26,7 @@ def build(manifest, root, parts):
                 entry=zipfile.ZipInfo('双击启动 TOPSTAR.exe',(2026,12,22,12,0,0))
                 entry.compress_type=zipfile.ZIP_DEFLATED
                 z.writestr(entry,output.read_bytes(),compresslevel=9)
-            artifacts.append(package)
+            artifacts.extend([package,output])
         else: artifacts.append(output)
     sums=root/'SHA256SUMS.txt'
     sums.write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in artifacts),encoding='ascii')
@@ -46,4 +46,3 @@ if __name__=='__main__':
     notes = 'publish/studio.md' if studio else 'publish/notes.md'
     gh('release','create',m['tag'],*[str(f) for f in files],'--repo',repo,'--target',os.environ['GITHUB_SHA'],'--title',title,'--notes-file',notes,*(['--latest=false'] if studio else []))
     print('Published',gh('release','view',m['tag'],'--repo',repo,'--json','url','--jq','.url'))
-
