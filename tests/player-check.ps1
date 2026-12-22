@@ -56,6 +56,8 @@ function CheckPlayer($name,$n){
   }
   ReadWindow $name
   $selected=Bridge source $n
+  Write-Host "AUDIT studioHost=$(@(Get-Process -Name StudioHost -ErrorAction SilentlyContinue).Count) core=$(@(Get-Process -Name StudioCore -ErrorAction SilentlyContinue).Count)"
+  Start-Sleep -Seconds 2
   $list=Bridge playerlist $n
   $scan=Bridge readscreen $n
   $timed=@($list|Where-Object { ($_ -join ' ') -match '[0-9]{1,2}:[0-9]{2}' })
@@ -65,10 +67,10 @@ function CheckPlayer($name,$n){
     foreach($song in @('OrbitAlpha','OrbitBeta')){
       $wav=Join-Path $PWD "$song.wav"
       $w=[IO.BinaryWriter]::new([IO.File]::Create($wav))
-      $rate=22050;$bytes=2*$rate*25
+      $rate=22050;$bytes=2*$rate*50
       $w.Write([Text.Encoding]::ASCII.GetBytes('RIFF'));$w.Write([int](36+$bytes));$w.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '));$w.Write([int]16);$w.Write([int16]1);$w.Write([int16]1);$w.Write([int]$rate);$w.Write([int]($rate*2));$w.Write([int16]2);$w.Write([int16]16);$w.Write([Text.Encoding]::ASCII.GetBytes('data'));$w.Write([int]$bytes)
       $hz=if($song -eq "OrbitAlpha"){440}else{330}
-      for($i=0;$i -lt $rate*25;$i++){$w.Write([int16](2000*[Math]::Sin(6.283185*$hz*$i/$rate)))}
+      for($i=0;$i -lt $rate*50;$i++){$w.Write([int16](2000*[Math]::Sin(6.283185*$hz*$i/$rate)))}
       $w.Close()
       Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
       Start-Sleep -Seconds 5;Observe $n $song
@@ -77,12 +79,48 @@ function CheckPlayer($name,$n){
     $ch=Bridge playpick '{"source":2,"title":"OrbitAlpha","artist":""}'
     Write-Host "AUDIT QQMusic requested OrbitAlpha result=$($ch.result)"
     Start-Sleep -Seconds 3;Observe $n "OrbitAlpha"
+    NextQQ
+    Start-Sleep -Seconds 4;Observe $n "OrbitAlpha"
+    ReadWindow $name
   }else{
     $ch=Bridge playpick '{"source":4,"title":"两只老虎","artist":""}'
     Write-Host "AUDIT WeSing requested title result=$($ch.result)"
     Start-Sleep -Seconds 4;Observe $n "两只老虎";ReadWindow $name
   }
 }
+function Label([string]$s) {
+  if(!$s){return 'empty'}
+  if($s -like '*OrbitAlpha*'){return 'A'}
+  if($s -like '*OrbitBeta*'){return 'B'}
+  if($s -like '*两只老虎*'){return 'K'}
+  return 'other'
+}
+function Stage {
+  try{
+    return Invoke-RestMethod "http://127.0.0.1:19378/sync?after=0" -Headers @{Origin='http://127.0.0.1:19378'} -TimeoutSec 3
+  }catch{return $null}
+}
+function Media($cmd,$title){
+  if(!$title){return $null}
+  try{
+    $body=[Text.Encoding]::UTF8.GetBytes("$cmd|2|0|$title")
+    return Invoke-RestMethod "http://127.0.0.1:19379/control" -Headers @{Origin='http://127.0.0.1:19378';'X-Topstar-Media'='5'} -ContentType 'text/plain;charset=UTF-8' -Method Post -Body $body -TimeoutSec 6
+  }catch{return $null}
+}
+function NextQQ {
+  $s=Stage
+  $playing=Bridge studio status
+  $target=$s.r.title
+  $via='stage'
+  if(!$s -or $s.r.noMusic -or !$target){
+    $target=$playing.Signal.Title;$via='system'
+    if(!$target){$target=(Invoke-RestMethod 'http://127.0.0.1:9863/api/query/track').title;$via='nowplaying'}
+  }
+  $t=Media 8 $target
+  $m=Media 2 $target
+  Write-Host "AUDIT QQMusic NEXT via=$via title=$(Label $target) priorTimeMs=$($t.time) duration=$($t.duration) status=$($m.status) app=$($m.app)"
+}
+
 function Observe($n,$title){
   1..3|ForEach-Object {
     $a=Bridge studio status
@@ -91,6 +129,10 @@ function Observe($n,$title){
       $progress=Invoke-RestMethod 'http://127.0.0.1:9863/api/query/progress' -TimeoutSec 3
       $player=Invoke-RestMethod 'http://127.0.0.1:9863/api/query/player' -TimeoutSec 3
       $ok=($track.title -eq $title -or $track.title -eq "$title.wav")
+      $s=Stage
+      $t=Media 8 $s.r.title
+      if($s){$elapsed=($s.sec + [int]$s.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$s.at)/1000)}else{$elapsed=0}
+      Write-Host "AUDIT compares requested=$(Label $title) Windows=$(Label $a.Signal.Title) NP=$(Label $track.title) stage=$(Label $s.r.title) onAir=$($s.play) pos=$([math]::Round($elapsed,2)) dur=$($s.dur) noSong=$($s.r.noMusic) timeline=$($t.time) timelineDur=$($t.duration)"
       Write-Host "AUDIT observe platform=$($a.Platform) audioApp=$($a.Signal.App) sound=$($a.Signal.Sound) systemTitleMatch=$($a.Signal.Title -eq $title) trackMatch=$ok hasSong=$($player.hasSong) paused=$($player.isPaused) progressMs=$($progress.progress)"
     }catch{Write-Host "AUDIT Now Playing not available $($_.Exception.Message)"}
     Start-Sleep -Milliseconds 1100
@@ -138,7 +180,7 @@ function ReadWindow($name){
     foreach($term in @('同意','隐私','登录','扫码','网络错误','已点伴奏','我要点歌','开唱','搜索','播放列表','本地音乐','账号','错误','访问','未找到','更新','OrbitAlpha','OrbitBeta','登录后','立即体验','手机号','确定','微信','安全验证','继续使用','歌单','用户协议')){
       if($words.Contains($term)){$matched+=$term}
     }
-    Write-Host "AUDIT $name screen words=$($frame.Words.Count) recognized=$($matched -join ',')"
+    Write-Host "AUDIT $name frame=$($frame.Width)x$($frame.Height) shades=$($frame.Shades) words=$($frame.Words.Count) recognized=$($matched -join ',')"
   }catch{Write-Host "AUDIT OCR check unavailable $($_.Exception.Message)"}
 }
 

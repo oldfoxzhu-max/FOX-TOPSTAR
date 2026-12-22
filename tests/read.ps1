@@ -40,6 +40,8 @@ try{
  $proc.Refresh()
  if($proc.MainWindowHandle -ne $target -or ![PlayerFrame54]::PrintWindow($target,$dc,2)){throw 'unavailable'}
 }finally{$g.ReleaseHdc($dc);$g.Dispose()}
+$colors=@{}
+for($j=0;$j -lt $width;$j+=8){for($k=0;$k -lt $height;$k+=8){$colors[$bmp.GetPixel($j,$k).ToArgb()]=1}}
 $mem=[IO.MemoryStream]::new()
 $bmp.Save($mem,[Drawing.Imaging.ImageFormat]::Png);$mem.Position=0;$bmp.Dispose()
 $stream=[System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($mem)
@@ -57,4 +59,4 @@ foreach($line in $result.Lines){foreach($w in $line.Words){
  $all+=[pscustomobject]@{x=$b.X;y=($b.Y+0.5*$b.Height);r=($b.X+$b.Width);h=$b.Height;s=$w.Text}
 }}
 $bitmap.Dispose();$stream.Dispose();$mem.Dispose()
-ConvertTo-Json -InputObject ([pscustomobject]@{Handle=$target.ToInt64();Pid=$proc.Id;Width=$width;Height=$height;Words=$all}) -Depth 4 -Compress
+ConvertTo-Json -InputObject ([pscustomobject]@{Handle=$target.ToInt64();Pid=$proc.Id;Width=$width;Height=$height;Shades=$colors.Count;Words=$all}) -Depth 4 -Compress
