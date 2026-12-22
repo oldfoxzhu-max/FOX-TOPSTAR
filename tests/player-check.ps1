@@ -150,6 +150,13 @@ function CheckPlayer($name,$n){
       $raw=$null
       foreach($row in $t){if(($row -join ' ') -match '(\d+):(\d+)\s+00:50'){$raw=60*[int]$matches[1]+[int]$matches[2]}}
       Write-Host "AUDIT CONTROL action=$action status=$($m.status) ui=$raw elapsed=$time phase=$($s.phase) duration=$($s.dur) lyric=$(Marker $s) SMTCms=$($state.time) state=$($state.playing)"
+      if($action -in @('Seek','Rewind')){
+       Start-Sleep -Milliseconds 1650
+       $fresh=Stage
+       $played=$fresh.sec + [int]$fresh.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$fresh.at)/1000
+       $ref=Media 8 $fresh.r.title
+       Write-Host "AUDIT CONTROL live $action 4250ms stage=$played lyric=$(Marker $fresh) realSMTC=$($ref.time)"
+      }
       if($action -eq 'Pause'){
         Start-Sleep -Milliseconds 1200
         $late=Stage

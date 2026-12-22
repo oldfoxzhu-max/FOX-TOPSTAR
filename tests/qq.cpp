@@ -53,7 +53,7 @@ int main(int argc,char** argv){
  POINT pt={px,py}; DWORD dest=0;GetWindowThreadProcessId(WindowFromPoint(pt),&dest);
  if(dest!=pid){printf("AUDIT QQ not foreground\n");return 9;}
  SetCursorPos(px,py);Sleep(100);
- mouse_event(MOUSEEVENTF_LEFTDOWN,0,0,0,0);Sleep(100);mouse_event(MOUSEEVENTF_LEFTUP,0,0,0,0);
+ mouse_event(MOUSEEVENTF_LEFTDOWN,0,0,0,0);Sleep(100);mouse_event(MOUSEEVENTF_LEFTUP,0,0,0,0);Sleep(100);SetCursorPos(win.left+width/2,win.top+height/2);
  printf("AUDIT QQ progress bar clicked %d %d\n",px-win.left,py-win.top);
  return 0;
 }
