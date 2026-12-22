@@ -74,6 +74,13 @@ function CheckPlayer($name,$n){
       $w.Close()
       Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
       Start-Sleep -Seconds 5;Observe $n $song
+      $real=Bridge playerlist 2
+      foreach($row in $real){
+       $safe=($row|ConvertTo-Json -Compress) -replace '[^0-9:：/ .,-]','x'
+       Write-Host "AUDIT player-time=$safe"
+      }
+      $tt=(Invoke-RestMethod 'http://127.0.0.1:9863/api/query/track').title
+      Write-Host "AUDIT np-title=$($tt -replace '[^A-Za-z ().-]','x')"
       ReadWindow $name
     }
     $ch=Bridge playpick '{"source":2,"title":"OrbitAlpha","artist":""}'

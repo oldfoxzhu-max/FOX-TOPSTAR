@@ -10,6 +10,23 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public class PlayerFrame54{
+ delegate bool Callback(IntPtr h,IntPtr state);
+ [DllImport("user32.dll")] static extern bool EnumWindows(Callback f, IntPtr state);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr win);
+ [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr win,out int pid);
+ public static IntPtr Best(int proc) {
+  IntPtr best=IntPtr.Zero;
+  int size=0;
+  EnumWindows(delegate (IntPtr h,IntPtr _){
+   int pid;GetWindowThreadProcessId(h,out pid);
+   if(pid!=proc||!IsWindowVisible(h)||IsIconic(h))return true;
+   System.Drawing.Rectangle r;GetWindowRect(h,out r);
+   int a=(r.Width-r.X)*(r.Height-r.Y);
+   if (a>size){size=a;best=h;}
+   return true;
+  },IntPtr.Zero);
+  return best;
+ }
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out System.Drawing.Rectangle rect);
 [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
@@ -21,7 +38,7 @@ $names=@('','cloudmusic,cloudmusic64,orpheus','qqmusic,qqmusicplayer','kugou,kgm
 $names=$names[[int]$env:TOPSTAR_READER_PLAYER].Split(',')
 $largest=0
 foreach($pr in (Get-Process -Name $names -ErrorAction SilentlyContinue)){
- $hw=$pr.MainWindowHandle
+ $hw=[PlayerFrame54]::Best($pr.Id)
  if($hw -eq 0 -or [PlayerFrame54]::IsIconic($hw)){continue}
  $rect=New-Object System.Drawing.Rectangle
  if(![PlayerFrame54]::GetWindowRect($hw,[ref]$rect)){continue}
