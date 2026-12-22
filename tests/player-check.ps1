@@ -32,6 +32,55 @@ function Locate($name){
   }
   return $null
 }
+function Soak($file) {
+  $wav=Join-Path $PWD "OrbitEndurance.wav"
+  $w=[IO.BinaryWriter]::new([IO.File]::Create($wav))
+  $rate=22050;$length=340;$bytes=2*$rate*$length
+  $w.Write([Text.Encoding]::ASCII.GetBytes('RIFF'));$w.Write([int](36+$bytes));$w.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '));$w.Write([int]16);$w.Write([int16]1);$w.Write([int16]1);$w.Write([int]$rate);$w.Write([int]($rate*2));$w.Write([int16]2);$w.Write([int16]16);$w.Write([Text.Encoding]::ASCII.GetBytes('data'));$w.Write([int]$bytes)
+  $pcm=[IO.MemoryStream]::new()
+  $v=[IO.BinaryWriter]::new($pcm)
+  for($i=0;$i -lt $rate;$i++){$v.Write([int16](2000*[Math]::Sin(6.283185*392*$i/$rate)))}
+  $tone=$pcm.ToArray();$silent=[byte[]]::new($rate*2)
+  for($i=0;$i -lt $length;$i++){
+    if($i -in @(20,21,22,23,24,129,130,229,230,298,299,300,301)){$w.Write($silent)}else{$w.Write($tone)}
+  }
+  $w.Close()
+  Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
+  $watch=[Diagnostics.Stopwatch]::StartNew()
+  Start-Sleep -Seconds 5
+  $total=0;$bad=0;$miss=0;$badlyric=0;$peak=0;$maxLine=0;$last=0;$sound=0;$frozen=0;$badly=0
+  while($watch.Elapsed.TotalSeconds -lt 319){
+    $s=Stage
+    $a=Bridge studio status
+    $ui=Bridge playerlist 2
+    $real=$null
+    foreach($row in $ui){
+     if(($row -join ' ') -match '(\d+):(\d+)\s+05:40'){$real=60*[int]$matches[1]+[int]$matches[2]}
+    }
+    $t=$s.sec+[int]$s.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$s.at)/1000
+    $ly=[int](Marker $s)
+    $total++
+    if($a.Signal.App -eq 2 -and $a.Signal.Sound){$sound++}
+    if($null -eq $real){$miss++}else{
+      $delta=[math]::Abs($t-$real)
+      $peak=[math]::Max([double]$peak,[double]$delta)
+      if($delta -gt 1.8){$bad++}
+      $ld=[math]::Abs($ly-$real)
+      $maxLine=[math]::Max([double]$maxLine,[double]$ld)
+      if($ly -lt 0 -or $ld -gt 2){$badlyric++}
+    }
+    if(!$s.play -or $s.r.title -ne 'OrbitEndurance' -or $s.dur -ne $length -or $t -le $last){$frozen++}
+    if($total%15 -eq 1 -or $real -in @(21,23,25,299,300,301,303,306)){
+     Write-Host "AUDIT SOAK sample=$total current=$([math]::Round($t,2)) player=$real phase=$($s.phase) sound=$($a.Signal.Sound) lyric=$ly dur=$($s.dur)"
+    }
+    if($total -eq 12 -and $miss -ge 12){Write-Host 'AUDIT no independent player times';break}
+    $last=$t
+    Start-Sleep -Milliseconds 1240
+  }
+  Write-Host "AUDIT SOAK END sample=$total missing=$miss sound=$sound falseStops=$frozen driftErrors=$bad maxDrift=$peak missingOrLateLyrics=$badlyric maxLineDistance=$maxLine elapsed=$last"
+  $script:soakOK=($total -gt 100 -and $sound -gt 70 -and $last -gt 310 -and $miss -eq 0 -and $frozen -eq 0 -and $bad -eq 0 -and $badlyric -eq 0)
+}
+
 function CheckPlayer($name,$n){
   $file=Locate $name
   if(!$file){Write-Host "AUDIT $name executable not found";return}
@@ -76,24 +125,24 @@ function CheckPlayer($name,$n){
       Start-Sleep -Seconds 5;Observe $n $song
       $t=Bridge playerclock 2
       Write-Host "AUDIT UIA elapsed=$($t.sec) duration=$($t.dur)"
-      $env:TOPSTAR_READER_PLAYER='2'
-      & powershell.exe -NoProfile -NonInteractive -File "$env:GITHUB_WORKSPACE\tests\look.ps1"
-      $real=Bridge playerlist 2
-      foreach($row in $real){
-       $safe=($row|ConvertTo-Json -Compress) -replace '[^0-9:：/ .,-]','x'
-       Write-Host "AUDIT player-time=$safe"
-      }
-      $tt=(Invoke-RestMethod 'http://127.0.0.1:9863/api/query/track').title
-      Write-Host "AUDIT np-title=$($tt -replace '[^A-Za-z ().-]','x')"
-      ReadWindow $name
     }
     foreach($action in @("Pause","Resume","Seek","Rewind")){
-      & powershell.exe -NoProfile -NonInteractive -File "$env:GITHUB_WORKSPACE\tests\look.ps1" $action
-      Start-Sleep -Seconds 3
-      $t=Bridge playerclock 2
+      $s=Stage
+      $m=switch($action){
+        'Pause' { Media 1 $s.r.title 2 }
+        'Resume' { Media 1 $s.r.title 1 }
+        'Seek' { Media 9 $s.r.title 33000 }
+        'Rewind' { Media 9 $s.r.title 6000 }
+      }
+      Start-Sleep -Milliseconds 2600
       $s=Stage
       $time=$s.sec + [int]$s.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$s.at)/1000
-      Write-Host "AUDIT CONTROL action=$action ui=$($t.sec) elapsed=$time phase=$($s.phase) duration=$($s.dur)"
+      $state=Media 8 $s.r.title
+      $t=Bridge playerlist 2
+      $raw=$null
+      foreach($row in $t){if(($row -join ' ') -match '(\d+):(\d+)\s+00:50'){$raw=60*[int]$matches[1]+[int]$matches[2]}}
+      Write-Host "AUDIT CONTROL action=$action status=$($m.status) ui=$raw elapsed=$time phase=$($s.phase) duration=$($s.dur) lyric=$(Marker $s) SMTCms=$($state.time) state=$($state.playing)"
+      if($m.status -eq 1 -and $null -ne $raw -and [Math]::Abs($raw-$time) -lt 1.8 -and [Math]::Abs($raw-[int](Marker $s)) -le 2 -and $s.play -eq ($action -ne 'Pause') -and ($action -ne 'Seek' -or $raw -ge 33) -and ($action -ne 'Rewind' -or ($raw -ge 6 -and $raw -lt 12))){$script:passedControls++}
     }
     $ch=Bridge playpick '{"source":2,"title":"OrbitAlpha","artist":""}'
     Write-Host "AUDIT QQMusic requested OrbitAlpha result=$($ch.result)"
@@ -101,6 +150,7 @@ function CheckPlayer($name,$n){
     NextQQ
     Start-Sleep -Seconds 4;Observe $n "OrbitAlpha"
     ReadWindow $name
+    Soak $file
   }else{
     $ch=Bridge playpick '{"source":4,"title":"两只老虎","artist":""}'
     Write-Host "AUDIT WeSing requested title result=$($ch.result)"
@@ -114,15 +164,19 @@ function Label([string]$s) {
   if($s -like '*两只老虎*'){return 'K'}
   return 'other'
 }
+function Marker($s){
+ if($s.ly.text -match '^Orbit(Alpha|Beta|Endurance):([0-9]+)$'){return $matches[2]}
+ return -1
+}
 function Stage {
   try{
     return Invoke-RestMethod "http://127.0.0.1:19378/sync?after=0" -Headers @{Origin='http://127.0.0.1:19378'} -TimeoutSec 3
   }catch{return $null}
 }
-function Media($cmd,$title){
+function Media($cmd,$title,$value=0){
   if(!$title){return $null}
   try{
-    $body=[Text.Encoding]::UTF8.GetBytes("$cmd|2|0|$title")
+    $body=[Text.Encoding]::UTF8.GetBytes("$cmd|2|$value|$title")
     return Invoke-RestMethod "http://127.0.0.1:19379/control" -Headers @{Origin='http://127.0.0.1:19378';'X-Topstar-Media'='5'} -ContentType 'text/plain;charset=UTF-8' -Method Post -Body $body -TimeoutSec 6
   }catch{return $null}
 }
@@ -151,7 +205,7 @@ function Observe($n,$title){
       $s=Stage
       $t=Media 8 $s.r.title
       if($s){$elapsed=($s.sec + [int]$s.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$s.at)/1000)}else{$elapsed=0}
-      Write-Host "AUDIT compares requested=$(Label $title) Windows=$(Label $a.Signal.Title) NP=$(Label $track.title) stage=$(Label $s.r.title) onAir=$($s.play) pos=$([math]::Round($elapsed,2)) dur=$($s.dur) phase=$($s.phase) noSong=$($s.r.noMusic) timeline=$($t.time) timelineDur=$($t.duration)"
+      Write-Host "AUDIT compares requested=$(Label $title) Windows=$(Label $a.Signal.Title) NP=$(Label $track.title) stage=$(Label $s.r.title) onAir=$($s.play) pos=$([math]::Round($elapsed,2)) dur=$($s.dur) lyric=$(Marker $s) phase=$($s.phase) noSong=$($s.r.noMusic) timeline=$($t.time) timelineDur=$($t.duration)"
       Write-Host "AUDIT observe platform=$($a.Platform) audioApp=$($a.Signal.App) sound=$($a.Signal.Sound) systemTitleMatch=$($a.Signal.Title -eq $title) trackMatch=$ok hasSong=$($player.hasSong) paused=$($player.isPaused) progressMs=$($progress.progress)"
     }catch{Write-Host "AUDIT Now Playing not available $($_.Exception.Message)"}
     Start-Sleep -Milliseconds 1100
@@ -203,6 +257,7 @@ function ReadWindow($name){
   }catch{Write-Host "AUDIT OCR check unavailable $($_.Exception.Message)"}
 }
 
+$script:passedControls=0;$script:soakOK=$false
 Write-Host "AUDIT OS=$((Get-CimInstance Win32_OperatingSystem).Caption) session=$((Get-Process -Id $PID).SessionId)"
 try{Start-Service AudioEndpointBuilder;Start-Service AudioSrv}catch{Write-Host "AUDIT audio service $($_.Exception.Message)"}
 # Test only inside this disposable Windows VM. No changes to any trust store.
@@ -225,8 +280,18 @@ try {
 Write-Host "AUDIT active sound hardware=$(@(Get-CimInstance Win32_SoundDevice).Count) endpoints=$(@(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue).Count)"
 try{
   Fetch 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/studio-v5.6.0/TOPSTAR_Studio_5.6.0.exe' 'Studio.exe' 'ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c'
-  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe 'cd88ec6b84526647b3d1753e8a610604d1831366c63019ff9aba999d4a503b6a'
+  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe 'eff96b0cdb2ba190acde9a2aa2fa246073b61098f841be3cced5e02ce1342241'
   if($LASTEXITCODE -ne 0){throw "Build validation failed"}
+  # Create a local library in the throwaway test account *before* opening Studio.
+  $dir="$env:LOCALAPPDATA\TOPSTAR\Studio51\Profiles"
+  New-Item -ItemType Directory -Path $dir -Force | Out-Null
+  $songs=@()
+  foreach($item in @("OrbitAlpha","OrbitBeta","OrbitEndurance")){
+    $lrc=((0..400)|ForEach-Object{ "[{0:00}:{1:00}.00]{2}:{3}" -f [int][Math]::Floor($_/60),($_%60),$item,$_ }) -join "`n"
+    $songs+=@{title=$item;artist="";localLrc57=$lrc}
+  }
+  $profile=@{format="TOPSTAR-PROFILE-1";values=@{songs=$songs;settings=@{showLyrics=$true;adjust=0}};looks=@()}
+  [IO.File]::WriteAllText("$dir\current.json",($profile|ConvertTo-Json -Compress -Depth 7),[Text.UTF8Encoding]::new($false))
   $studio=Start-Process -FilePath (Resolve-Path 'Studio.exe') -PassThru
 }catch{throw "Studio failed $($_.Exception.Message)"}
 InstallApp WeSing 'https://d3g.qq.com/musicapp/kge/17174/WeSing_V1_WIN_KG_2.21.170_0319_GW_D.exe' 'D292FCBC8B04D7439600C84C03D25048827D714A21FDDA5F243BC80D48FFD423' ('/s -d="'+$PWD+'\WeSing"')
@@ -237,5 +302,6 @@ Write-Host "AUDIT Studio state=$($initial.State) NP=$($initial.Version)"
 foreach($app in @("WeSing","QQMusic")){
   try{if($app -eq "WeSing"){CheckPlayer $app 4}else{CheckPlayer $app 2}}catch{Write-Host "AUDIT $app test interrupted $($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"}
 }
-Write-Host "AUDIT Diagnostic run only. No client is certified by process startup alone."
+Write-Host "AUDIT completed verifiedTransport=$script:passedControls endurance=$script:soakOK. Both signed-in clients must be verified independently. No release action."
+if(!$script:soakOK -or $script:passedControls -ne 4){throw 'QQ playback checks incomplete'}
 exit 0
