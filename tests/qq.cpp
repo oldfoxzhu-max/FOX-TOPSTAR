@@ -36,6 +36,9 @@ int main(int argc,char** argv){
   BSTR name=nullptr;e->get_CurrentName(&name);
   int tag=0;if(name){if(wcsstr(name,L"进度"))tag=1;else if(wcsstr(name,L"暂停"))tag=2;else if(wcsstr(name,L"播放"))tag=3;else if(wcsstr(name,L"下一首"))tag=4;else if(wcsstr(name,L"音量"))tag=5;else if(wcsstr(name,L"Orbit"))tag=6;else if(wcsstr(name,L":"))tag=7;}
   if(!strcmp(argv[2],"scan"))printf("AUDIT qqctrl type=%d tag=%d x=%ld yFromBottom=%ld w=%d h=%d\n",type,tag,r.left-win.left,win.bottom-r.top,len,tall);
+  if(type==UIA_PaneControlTypeId && tall>=2 && tall<=6 && len>width*.70 && len<width*.86 && win.bottom-r.top>=82 && win.bottom-r.top<=95){
+   x=r.left;y=r.top;w=len;h=tall;
+  }
   if((type==UIA_SliderControlTypeId||type==UIA_ProgressBarControlTypeId||tag==1)&&len>width*.25&&tall<42){
    x=r.left;y=r.top;w=len;h=tall;
   }

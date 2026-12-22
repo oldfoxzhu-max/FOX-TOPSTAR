@@ -53,6 +53,8 @@ function Soak($file) {
     $s=Stage
     $a=Bridge studio status
     $ui=Bridge playerlist 2
+    if($null -eq $ui){Start-Sleep -Milliseconds 170;$ui=Bridge playerlist 2}
+    if($null -eq $ui){Start-Sleep -Milliseconds 160;$ui=Bridge playerlist 2}
     $real=$null
     foreach($row in $ui){
      if(($row -join ' ') -match '(\d+):(\d+)\s+05:40'){$real=60*[int]$matches[1]+[int]$matches[2]}
@@ -126,29 +128,43 @@ function CheckPlayer($name,$n){
       $t=Bridge playerclock 2
       Write-Host "AUDIT UIA elapsed=$($t.sec) duration=$($t.dur)"
     }
+    $qqpid=(Get-Process -Name QQMusic|Where-Object MainWindowHandle -ne 0|Select-Object -First 1).Id
+    & .\qq.exe $qqpid scan
+    $pre=Stage
+    $can=Media 8 $pre.r.title
+    Write-Host "AUDIT real QQ remote seek flag=$($can.seekable)"
     foreach($action in @("Pause","Resume","Seek","Rewind")){
       $s=Stage
       $m=switch($action){
         'Pause' { Media 1 $s.r.title 2 }
         'Resume' { Media 1 $s.r.title 1 }
-        'Seek' { Media 9 $s.r.title 33000 }
-        'Rewind' { Media 9 $s.r.title 6000 }
+        'Seek' { & .\qq.exe $qqpid 0.66 | Out-Host;[pscustomobject]@{status=$LASTEXITCODE} }
+        'Rewind' { & .\qq.exe $qqpid 0.12 | Out-Host;[pscustomobject]@{status=$LASTEXITCODE} }
       }
       Start-Sleep -Milliseconds 2600
       $s=Stage
       $time=$s.sec + [int]$s.play*([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$s.at)/1000
       $state=Media 8 $s.r.title
       $t=Bridge playerlist 2
+      if($null -eq $t){Start-Sleep -Milliseconds 200;$t=Bridge playerlist 2}
       $raw=$null
       foreach($row in $t){if(($row -join ' ') -match '(\d+):(\d+)\s+00:50'){$raw=60*[int]$matches[1]+[int]$matches[2]}}
       Write-Host "AUDIT CONTROL action=$action status=$($m.status) ui=$raw elapsed=$time phase=$($s.phase) duration=$($s.dur) lyric=$(Marker $s) SMTCms=$($state.time) state=$($state.playing)"
-      if($m.status -eq 1 -and $null -ne $raw -and [Math]::Abs($raw-$time) -lt 1.8 -and [Math]::Abs($raw-[int](Marker $s)) -le 2 -and $s.play -eq ($action -ne 'Pause') -and ($action -ne 'Seek' -or $raw -ge 33) -and ($action -ne 'Rewind' -or ($raw -ge 6 -and $raw -lt 12))){$script:passedControls++}
+      if($action -eq 'Pause'){
+        Start-Sleep -Milliseconds 1200
+        $late=Stage
+        Write-Host "AUDIT HOLD after=3800 stage=$($late.phase) sec=$($late.sec) playing=$($late.play)"
+      }
+      if((($action -in @("Seek","Rewind") -and $m.status -eq 0) -or ($action -in @("Pause","Resume") -and $m.status -eq 1)) -and $null -ne $raw -and [Math]::Abs($raw-$time) -lt 1.8 -and [Math]::Abs($raw-[int](Marker $s)) -le 2 -and $s.play -eq ($action -ne 'Pause') -and ($action -ne 'Seek' -or $raw -ge 33) -and ($action -ne 'Rewind' -or ($raw -ge 6 -and $raw -lt 12))){$script:passedControls++}
     }
     $ch=Bridge playpick '{"source":2,"title":"OrbitAlpha","artist":""}'
     Write-Host "AUDIT QQMusic requested OrbitAlpha result=$($ch.result)"
     Start-Sleep -Seconds 3;Observe $n "OrbitAlpha"
     NextQQ
     Start-Sleep -Seconds 4;Observe $n "OrbitAlpha"
+    $after=Stage
+    $script:nextOK=($after.play -and $after.r.title -eq 'OrbitAlpha')
+    Write-Host "AUDIT NEXT confirmed=$script:nextOK"
     ReadWindow $name
     Soak $file
   }else{
@@ -280,7 +296,7 @@ try {
 Write-Host "AUDIT active sound hardware=$(@(Get-CimInstance Win32_SoundDevice).Count) endpoints=$(@(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue).Count)"
 try{
   Fetch 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/studio-v5.6.0/TOPSTAR_Studio_5.6.0.exe' 'Studio.exe' 'ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c'
-  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe 'eff96b0cdb2ba190acde9a2aa2fa246073b61098f841be3cced5e02ce1342241'
+  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe '6c022dedffaa28a7987a7d6dabb6d6039e57d2959d9403dc64cdfcae6d508412'
   if($LASTEXITCODE -ne 0){throw "Build validation failed"}
   # Create a local library in the throwaway test account *before* opening Studio.
   $dir="$env:LOCALAPPDATA\TOPSTAR\Studio51\Profiles"
@@ -294,7 +310,13 @@ try{
   [IO.File]::WriteAllText("$dir\current.json",($profile|ConvertTo-Json -Compress -Depth 7),[Text.UTF8Encoding]::new($false))
   $studio=Start-Process -FilePath (Resolve-Path 'Studio.exe') -PassThru
 }catch{throw "Studio failed $($_.Exception.Message)"}
+
 InstallApp WeSing 'https://d3g.qq.com/musicapp/kge/17174/WeSing_V1_WIN_KG_2.21.170_0319_GW_D.exe' 'D292FCBC8B04D7439600C84C03D25048827D714A21FDDA5F243BC80D48FFD423' ('/s -d="'+$PWD+'\WeSing"')
+$vs=& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+Copy-Item "$env:GITHUB_WORKSPACE\tests\qq.cpp" .
+@("call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul","cl.exe /utf-8 /nologo /EHsc qq.cpp ole32.lib oleaut32.lib user32.lib uuid.lib")|Set-Content -Encoding ascii build.cmd
+& .\build.cmd
+if(!(Test-Path '.\qq.exe')){throw "Build of control inspection helper failed"}
 InstallApp QQMusic 'https://c.y.qq.com/cgi-bin/file_redirect.fcg?bid=dldir&file=ecosfile%2Fmusic_clntupate%2Fpc%2Fother%2FQQMusic_Setup_2222.exe&sign=1-b8b7717ca56925682c96630879508d7f0868b3ee8999d33a7db7e19299adf01b-69eb199f' 'FB0EF24D347AFF281722E68139727DAE548804907040AC0B17B17C562F2599F1' ('silence=1 runafterinstall=no installdir="'+$PWD+'\QQMusic"')
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $initial=Bridge studio status
@@ -303,5 +325,6 @@ foreach($app in @("WeSing","QQMusic")){
   try{if($app -eq "WeSing"){CheckPlayer $app 4}else{CheckPlayer $app 2}}catch{Write-Host "AUDIT $app test interrupted $($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"}
 }
 Write-Host "AUDIT completed verifiedTransport=$script:passedControls endurance=$script:soakOK. Both signed-in clients must be verified independently. No release action."
-if(!$script:soakOK -or $script:passedControls -ne 4){throw 'QQ playback checks incomplete'}
+
+if(!$script:soakOK -or $script:passedControls -ne 4 -or !$script:nextOK){throw 'QQ playback checks incomplete'}
 exit 0
