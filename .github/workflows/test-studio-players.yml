@@ -15,4 +15,7 @@ jobs:
           persist-credentials: false
       - name: Test the isolated Studio build against Tencent Windows clients
         shell: pwsh
-        run: ./tests/player-check.ps1
+        run: |
+          if ($env:TEST_PATH -eq 'wesing') { ./tests/wesing-check.ps1 } else { ./tests/player-check.ps1 }
+        env:
+          TEST_PATH: ${{ startsWith(github.event.head_commit.message, '[WeSing]') && 'wesing' || 'both' }}
