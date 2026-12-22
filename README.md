@@ -2,7 +2,7 @@
 
 群星汇聚，彼此照亮。
 
-**[下载 Windows 64 位工作台 v1.3.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.3.0/TOPSTAR_Desktop_1.3.0.zip)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
+**[下载 Windows 64 位工作台 v1.3.1](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.3.1/TOPSTAR_Desktop_1.3.1.zip)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
 
 ## 第一次使用
 
@@ -17,6 +17,10 @@
 | 千回调色台 Tint 2.0 | 在 VTube Studio 中为适配的千回模型试色 |
 
 工作台压缩包只带启动程序。插件由你选择下载，无需登录 GitHub。类型只影响推荐，所有公开附件都可从发布页单独下载。请认准上方 ZIP 名称，GitHub 自动列出的 Source code 归档里没有启动程序。
+
+## 1.3.1 标志更新
+
+进入和加载画面使用黄黑四角星，登录轻轨的小星恢复移动。Windows 图标、各页的品牌位置、个人工作证与首页黄色星球中央使用静止的黑色镂空标志。
 
 ## 更换进入壁纸
 

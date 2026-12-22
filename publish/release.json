@@ -1,13 +1,13 @@
 {
-  "tag": "v1.3.0",
-  "payload": "be344b4f044a7f9d08c917d76ebdbbbce91944dc",
+  "tag": "v1.3.1",
+  "payload": "3795162884106bbff1cd16a6280f08a217bc6777",
   "items": [
     {
-      "name": "TOPSTAR_Desktop_1.3.0_Win64.exe",
-      "size": 452608,
-      "sha256": "faed315d68118e8aeca596645c6589ee1ae8e2a643fecba186d5951978f74eb6",
+      "name": "TOPSTAR_Desktop_1.3.1_Win64.exe",
+      "size": 451584,
+      "sha256": "074eec6cb674c17b51644a62f353fc8ea8333dec8daebc878c1cfd69408a32a4",
       "parts": [
-        "0bf58e15389c7fadcfb4508f5c385ab3e2ae4014"
+        "1e9ada748aa6b979847f49238bdb6a08158d5c2e"
       ]
     }
   ]
