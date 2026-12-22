@@ -55,7 +55,7 @@ $g=[Drawing.Graphics]::FromImage($bmp)
 $dc=$g.GetHdc()
 try{
  $proc.Refresh()
- if($proc.MainWindowHandle -ne $target -or ![PlayerFrame54]::PrintWindow($target,$dc,2)){throw 'unavailable'}
+ if([PlayerFrame54]::Best($proc.Id) -ne $target -or ![PlayerFrame54]::PrintWindow($target,$dc,2)){throw 'unavailable'}
 }finally{$g.ReleaseHdc($dc);$g.Dispose()}
 $colors=@{}
 for($j=0;$j -lt $width;$j+=8){for($k=0;$k -lt $height;$k+=8){$colors[$bmp.GetPixel($j,$k).ToArgb()]=1}}

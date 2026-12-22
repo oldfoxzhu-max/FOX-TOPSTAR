@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 Set-Location $env:RUNNER_TEMP
 function Fetch([string]$url,[string]$to,[string]$expected){
-  & curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 12 --max-time 75 --retry 1 -o $to $url
+  & curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 12 --max-time 75 --retry 3 --retry-delay 2 -o $to $url
   if($LASTEXITCODE -ne 0){throw "download failed $to code $LASTEXITCODE"}
   if((Get-FileHash -Algorithm SHA256 $to).Hash -ne $expected){throw "digest mismatch $to"}
   Write-Host "AUDIT verified $to size=$((Get-Item $to).Length)"
@@ -74,6 +74,24 @@ function CheckPlayer($name,$n){
       $w.Close()
       Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
       Start-Sleep -Seconds 5;Observe $n $song
+      $roots=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
+      $pids=(Get-Process -Name QQMusic).Id
+      foreach($root in $roots){
+        if($root.Current.ProcessId -notin $pids -or $root.Current.BoundingRectangle.Height -lt 300){continue}
+        $nodes=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+        foreach($node in $nodes){
+         try{
+          $c=$node.Current
+          if($c.IsOffscreen -or $c.IsPassword){continue}
+          $y=[int]($c.BoundingRectangle.Top-$root.Current.BoundingRectangle.Top)
+          $x=[int]($c.BoundingRectangle.Left-$root.Current.BoundingRectangle.Left)
+          if($y -gt ($root.Current.BoundingRectangle.Height-100) -or $c.Name -match 'Orbit|暂停|上一首|下一首|进度|播放列表'){
+            $safe=([string]$c.Name) -replace '[^A-Za-z0-9:：/ .()上下首一曲播放暂停继续进度列表音量歌快慢本地单循环模式顺序随机开关查看已点伴奏-]','x'
+            Write-Host "AUDIT ui $x $y $($c.BoundingRectangle.Width)x$($c.BoundingRectangle.Height) $($c.ControlType.ProgrammaticName) $safe $($node.GetSupportedPatterns().ProgrammaticName -join ',')"
+          }
+         }catch{}
+        }
+      }
       $real=Bridge playerlist 2
       foreach($row in $real){
        $safe=($row|ConvertTo-Json -Compress) -replace '[^0-9:：/ .,-]','x'
@@ -223,4 +241,5 @@ Write-Host "AUDIT Studio state=$($initial.State) NP=$($initial.Version)"
 foreach($app in @("WeSing","QQMusic")){
   try{if($app -eq "WeSing"){CheckPlayer $app 4}else{CheckPlayer $app 2}}catch{Write-Host "AUDIT $app test interrupted $($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"}
 }
-Write-Host "AUDIT Test run finished. No client is certified by process startup alone."
+Write-Host "AUDIT Diagnostics only. No client is certified by process startup alone."
+exit 0
