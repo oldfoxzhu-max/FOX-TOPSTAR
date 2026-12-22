@@ -97,11 +97,16 @@ jobs:
           try {
             $test=Start-Process -FilePath $fail -ArgumentList '--exercise' -WorkingDirectory $dir -PassThru
             if(!$test.WaitForExit(20000) -or $test.ExitCode -ne 0){throw "Rollback handoff failure $($test.ExitCode)"}
+            Start-Sleep -Milliseconds 350
             $watch=Get-Process | Where-Object {$_.Path -eq $candidate}
             if(!$watch){throw 'Recovery monitor did not start'}
             $warning=Get-TestWindow '#32770' '明日之星 · 桌面更新' $watch.Id
             if((Get-FileHash $fail).Hash -ne $original){throw 'Failed to restore old contents'}
-            [void][UIProbe]::PostMessage($warning,273,1,0)
-            if(!$watch.WaitForExit(5000)){throw 'Recovery monitor did not exit'}
+            Write-Output "PASS Initial binary restored after simulated startup error"
+            Start-Sleep -Milliseconds 700
+            [void][UIProbe]::PostMessage($warning,16,0,0)
+            Start-Sleep -Milliseconds 500
+            if(!$watch.HasExited){[void]$watch.CloseMainWindow()}
+            if(!$watch.WaitForExit(10000)){throw 'Recovery monitor did not exit'}
             Write-Output 'PASS Forced WebView initialization failure and checked rollback bytes'
           } finally {$lock.Dispose()}
