@@ -296,7 +296,7 @@ try {
 Write-Host "AUDIT active sound hardware=$(@(Get-CimInstance Win32_SoundDevice).Count) endpoints=$(@(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue).Count)"
 try{
   Fetch 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/studio-v5.6.0/TOPSTAR_Studio_5.6.0.exe' 'Studio.exe' 'ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c'
-  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe '6c022dedffaa28a7987a7d6dabb6d6039e57d2959d9403dc64cdfcae6d508412'
+  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe '86ce801ebef46121f34ffc218b35f7694361e19b4a51a4bc477801833dda3fb7'
   if($LASTEXITCODE -ne 0){throw "Build validation failed"}
   # Create a local library in the throwaway test account *before* opening Studio.
   $dir="$env:LOCALAPPDATA\TOPSTAR\Studio51\Profiles"

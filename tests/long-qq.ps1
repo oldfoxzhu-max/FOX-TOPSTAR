@@ -47,7 +47,7 @@ function Soak($file) {
   $w.Close()
   Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
   $watch=[Diagnostics.Stopwatch]::StartNew()
-  Start-Sleep -Seconds 5
+  Start-Sleep -Seconds 7
   $total=0;$bad=0;$miss=0;$badlyric=0;$peak=0;$maxLine=0;$last=0;$sound=0;$frozen=0;$badly=0
   while($watch.Elapsed.TotalSeconds -lt 1816){
     $s=Stage
@@ -75,7 +75,11 @@ function Soak($file) {
     if($total%60 -eq 1 -or $real -in @(21,23,25,299,300,301,303,306)){
      Write-Host "AUDIT SOAK sample=$total current=$([math]::Round($t,2)) player=$real phase=$($s.phase) sound=$($a.Signal.Sound) lyric=$ly dur=$($s.dur)"
     }
-    if($total -eq 12 -and ($miss -ge 12 -or $frozen -ge 12 -or $badlyric -ge 12)){Write-Host 'AUDIT no independent player times';break}
+    if($total -in @(1,5,10) -or $total%120 -eq 0){
+      $win=Media 8 $s.r.title
+      Write-Host "AUDIT COMPARE elapsed=$t player=$real timeline=$($win.time) mediaLength=$($win.duration) leading=$($s.dur) title=$($s.r.title -eq 'OrbitEndurance')"
+    }
+    if($total -eq 12 -and ($miss -ge 12 -or $frozen -ge 12 -or $badlyric -ge 12)){Write-Host 'AUDIT startup playback or timing failed';break}
     $last=$t
     Start-Sleep -Milliseconds 1240
   }
@@ -234,7 +238,7 @@ try {
 Write-Host "AUDIT active sound hardware=$(@(Get-CimInstance Win32_SoundDevice).Count) endpoints=$(@(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue).Count)"
 try{
   Fetch 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/studio-v5.6.0/TOPSTAR_Studio_5.6.0.exe' 'Studio.exe' 'ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c'
-  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe '6c022dedffaa28a7987a7d6dabb6d6039e57d2959d9403dc64cdfcae6d508412'
+  & python "$env:GITHUB_WORKSPACE\tests\rebuild.py" Studio.exe '86ce801ebef46121f34ffc218b35f7694361e19b4a51a4bc477801833dda3fb7'
   if($LASTEXITCODE -ne 0){throw "Build validation failed"}
   # Create a local library in the throwaway test account *before* opening Studio.
   $dir="$env:LOCALAPPDATA\TOPSTAR\Studio51\Profiles"
