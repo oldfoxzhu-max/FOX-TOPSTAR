@@ -54,9 +54,12 @@ function CheckPlayer($name,$n){
     }
     Write-Host "AUDIT $name UIA nodes=$($nodes.Count) recognized=$(($known|Select-Object -Unique) -join ',')"
   }
+  ReadWindow $name
   $selected=Bridge source $n
   $list=Bridge playerlist $n
   $scan=Bridge readscreen $n
+  $timed=@($list|Where-Object { ($_ -join ' ') -match '[0-9]{1,2}:[0-9]{2}' })
+  Write-Host "AUDIT $name rows with time=$($timed.Count)"
   Write-Host "AUDIT $name source=$($selected.active) waiting=$($selected.waiting) UIA rows=$($list.Count) OCR rows=$($scan.Count)"
   if($n -eq 2){
     foreach($song in @('OrbitAlpha','OrbitBeta')){
@@ -69,6 +72,7 @@ function CheckPlayer($name,$n){
       $w.Close()
       Start-Process -FilePath $file -ArgumentList ('"'+$wav+'"') -WorkingDirectory (Split-Path $file)
       Start-Sleep -Seconds 5;Observe $n $song
+      ReadWindow $name
     }
     $ch=Bridge playpick '{"source":2,"title":"OrbitAlpha","artist":""}'
     Write-Host "AUDIT QQMusic requested OrbitAlpha result=$($ch.result)"
@@ -76,7 +80,7 @@ function CheckPlayer($name,$n){
   }else{
     $ch=Bridge playpick '{"source":4,"title":"两只老虎","artist":""}'
     Write-Host "AUDIT WeSing requested title result=$($ch.result)"
-    Start-Sleep -Seconds 4;Observe $n "两只老虎"
+    Start-Sleep -Seconds 4;Observe $n "两只老虎";ReadWindow $name
   }
 }
 function Observe($n,$title){
@@ -92,8 +96,71 @@ function Observe($n,$title){
     Start-Sleep -Milliseconds 1100
   }
 }
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public class SummarizeWindow {
+ [DllImport("user32.dll")] static extern bool EnumWindows(Callback f, IntPtr state);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr win);
+ [DllImport("user32.dll")] static extern bool IsIconic(IntPtr win);
+ [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr win,out int pid);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr win,StringBuilder text,int count);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr win,StringBuilder text,int count);
+ [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr win, out Rect rect);
+ struct Rect { public int l,t,r,b; }
+ delegate bool Callback(IntPtr h,IntPtr unused);
+ public static void Check(int proc) {
+  EnumWindows(delegate (IntPtr h,IntPtr _){
+   int pid;GetWindowThreadProcessId(h,out pid);
+   if(pid!=proc||!IsWindowVisible(h))return true;
+   Rect r;GetWindowRect(h,out r);if(r.r-r.l<80)return true;
+   var txt=new StringBuilder(512);var cls=new StringBuilder(128);GetWindowText(h,txt,512);GetClassName(h,cls,128);
+   string value=txt.ToString();
+   string label="other";
+   foreach(string k in new[]{"登录","网络","隐私","用户协议","QQ音乐","全民K歌","OrbitAlpha","OrbitBeta","提示","选择","设置","升级","更新","授权","通知","错误","服务协议","WeSing","QQMusic","验证"})if(value.Contains(k)){label=k;break;}
+   Console.WriteLine("AUDIT window class={0} size={1}x{2} titleTag={3} minimized={4}",cls.ToString(),r.r-r.l,r.b-r.t,label,IsIconic(h));
+   return true;
+  },IntPtr.Zero);
+ }
+}
+'@
+function ReadWindow($name){
+  foreach($proc in @(Get-Process -Name $name -ErrorAction SilentlyContinue)){
+    [SummarizeWindow]::Check($proc.Id)
+  }
+  try {
+    $env:TOPSTAR_READER_PLAYER=if($name -eq 'QQMusic'){'2'}else{'4'}
+    $text= & powershell.exe -NoProfile -NonInteractive -File "$env:GITHUB_WORKSPACE\tests\read.ps1"
+    $frame=($text -join '') | ConvertFrom-Json
+    $words=($frame.Words.S -join '')
+    $matched=@()
+    foreach($term in @('同意','隐私','登录','扫码','网络错误','已点伴奏','我要点歌','开唱','搜索','播放列表','本地音乐','账号','错误','访问','未找到','更新','OrbitAlpha','OrbitBeta','登录后','立即体验','手机号','确定','微信','安全验证','继续使用','歌单','用户协议')){
+      if($words.Contains($term)){$matched+=$term}
+    }
+    Write-Host "AUDIT $name screen words=$($frame.Words.Count) recognized=$($matched -join ',')"
+  }catch{Write-Host "AUDIT OCR check unavailable $($_.Exception.Message)"}
+}
+
 Write-Host "AUDIT OS=$((Get-CimInstance Win32_OperatingSystem).Caption) session=$((Get-Process -Id $PID).SessionId)"
 try{Start-Service AudioEndpointBuilder;Start-Service AudioSrv}catch{Write-Host "AUDIT audio service $($_.Exception.Message)"}
+# Test only inside this disposable Windows VM. No changes to any trust store.
+try {
+  $uri='https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip'
+  curl.exe -fsSL --proto '=https' --proto-redir '=https' --max-time 30 -o Cable.zip $uri
+  if($LASTEXITCODE -ne 0){throw "audio download unavailable"}
+  Expand-Archive Cable.zip -DestinationPath Cable
+  $setup=Get-ChildItem .\Cable -Recurse -Filter VBCABLE_Setup_x64.exe|Select-Object -First 1
+  $auth=Get-AuthenticodeSignature -FilePath $setup.FullName
+  $subject=$auth.SignerCertificate.GetNameInfo('SimpleName',$false)
+  Write-Host "AUDIT playback endpoint installer publisher=$subject signature=$($auth.Status)"
+  if($auth.Status -ne 'Valid' -or $subject -notmatch 'VB[ -]?Audio|Vincent Burel|BUREL Vincent'){throw 'unverified audio setup'}
+  $driver=Start-Process -FilePath $setup.FullName -ArgumentList '-i -h' -WorkingDirectory $setup.DirectoryName -PassThru
+  if($driver.WaitForExit(24000)){Write-Host "AUDIT audio setup exit=$($driver.ExitCode)"}else{Write-Host 'AUDIT audio setup is waiting'}
+  Start-Sleep -Seconds 4
+  Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue|ForEach-Object {Write-Host "AUDIT endpoint=$($_.FriendlyName) state=$($_.Status)"}
+}catch{Write-Host "AUDIT output unavailable $($_.Exception.Message)"}
+
 Write-Host "AUDIT active sound hardware=$(@(Get-CimInstance Win32_SoundDevice).Count) endpoints=$(@(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue).Count)"
 try{
   Fetch 'https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/studio-v5.6.0/TOPSTAR_Studio_5.6.0.exe' 'Studio.exe' 'ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c'
