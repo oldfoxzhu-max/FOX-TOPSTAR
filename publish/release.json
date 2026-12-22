@@ -1,0 +1,48 @@
+{
+  "tag": "v1.2.0",
+  "payload": "9d332099567e7e6c2912e2752aa362970c2ed108",
+  "items": [
+    {
+      "name": "TOPSTAR_Desktop_1.2.0_Win64.exe",
+      "size": 431616,
+      "sha256": "2756907d40ebf02cf1f2217899bf7036d818e991772fb4e575afe118da0bb329",
+      "parts": [
+        "c2fe349f2832b27a3344ce276577488ab2df9504"
+      ]
+    },
+    {
+      "name": "TOPSTAR_Studio_5.2.0.exe",
+      "sha256": "5775453c82ebfb78597f3a4ff10e1747e0e3770d0002a1f969636fca8b98cc84",
+      "size": 163840000,
+      "parts": [
+        "a528bfeb165e29941afd4d63cd27b898d3997be2",
+        "f955136f32f1bfca23b99f11d4565f22cf550af3",
+        "5ac73b7dce11486566e1cc462f9c84b376ffd319",
+        "5f46d562d438de5b67f29a569181282d16454c2b",
+        "92743cdf9c01ddf7c8127ec038f8f71c3bc936f9",
+        "913ba9af741bf8a83e95084a04351dfbd0033ee4",
+        "3e2f2d3f1fa5ec537025968801dcce44ffc0c81a",
+        "d5101fe360a3c7f6c380b9548990ec399b06f764",
+        "d3a76500c0cc80e27392b1d3dba52b601b67e43e",
+        "39b6be84127ac150c9fefc314bb0ad19d380a0bc",
+        "f47fcf6b8ed8ea26ce2d87c0cff9a411a7d6770d",
+        "1cb47181d45e2e8050badfd3a5c58581b54bb1f7",
+        "1f134feb5fe4d935d5bf13adef82074093226ca6",
+        "4b3ec32eaa9658fb35c58f36ddc8b2fa1c6609ac",
+        "90a0382a746b60318bc2115d1aa8c7c423908afd",
+        "2cbc545d3f13e10dccc3fc8025e893762fc9021b",
+        "36ed867dc8fe41b8f665d24cb983e2b37270a2e2",
+        "3c4a3b32711d551941f08e50c0a6b5201ef4328f",
+        "e602d2f3a742720c70b1171d5153ba9eb88fe1a8"
+      ]
+    },
+    {
+      "name": "TOPSTAR_Tint_2.0_Win64.exe",
+      "size": 267776,
+      "sha256": "93497d30b8e145bb810d329cc1035b82656eef078f23ef2ec5dc076db0fb053f",
+      "parts": [
+        "018c365affd11f163698764f0b7816310efff2f8"
+      ]
+    }
+  ]
+}
