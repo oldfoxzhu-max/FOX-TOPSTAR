@@ -17,7 +17,7 @@
 
 | 独立工具 | 适合用来做什么 |
 | --- | --- |
-| [星轨点歌机 Studio 5.5.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/tag/studio-v5.5.0) | 自动识别播放器、管理点歌队列，可选连接 Folia 按曲目编号播放 |
+| [星轨点歌机 Studio 5.6.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/tag/studio-v5.6.0) | 从 QQ 音乐、全民 K 歌的可读列表选歌，支持观众十选一 |
 | 千回调色台 Tint 2.0 | 在 VTube Studio 中为适配的千回模型试色 |
 
 工作台压缩包只带启动程序。插件由你选择下载，无需登录 GitHub。类型只影响推荐，所有公开附件都可从发布页单独下载。请认准上方 ZIP 名称，GitHub 自动列出的 Source code 归档里没有启动程序。

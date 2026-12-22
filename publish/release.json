@@ -1,13 +1,37 @@
 {
-  "tag": "v1.4.0",
-  "payload": "d425c5462415bc8f8bd715f0c6a5f279d3be7296",
+  "tag": "studio-v5.6.0",
+  "payload": "00f4efaa270199017fc3d5a6fec1e066fbe57981",
   "items": [
     {
-      "name": "TOPSTAR_Desktop_1.4.0_Win64.exe",
-      "size": 476160,
-      "sha256": "eba4e6bbbbc4780b1f53892275815e59580b9d90a5bba463656b550b7f223df1",
+      "name": "TOPSTAR_Studio_5.6.0.exe",
+      "size": 164444160,
+      "sha256": "ea601daa10d0220510235e00d50db89c6cf852685fdff63b833aaf85d7163b5c",
       "parts": [
-        "6e47bdf14a6c812d05c29ad1209e74e4d544a38d"
+        "564e4e3101a6f86d24c0d4da5eade1b8b31e6e8b",
+        "34a3bd69ab2eaccfb9ac80a02962873fce1ab073",
+        "97a2c15393611bf4e2ec204873e282a3c16a82eb",
+        "af37670b34221073734005d0f043698b80816729",
+        "bba220909e8696ad5d7dad711289f2de0ed2377f",
+        "6e9f0365dbf2ed0cf2d4af61a828ae0b7aada6d9",
+        "379f8c0829c6d500dd67270f7fda64ba330fff39",
+        "387af71393f81e2f25b6226c82943d437e2c69c4",
+        "be4c546e37020b221101d83c6d88d309c813cf7c",
+        "92743cdf9c01ddf7c8127ec038f8f71c3bc936f9",
+        "913ba9af741bf8a83e95084a04351dfbd0033ee4",
+        "3e2f2d3f1fa5ec537025968801dcce44ffc0c81a",
+        "d5101fe360a3c7f6c380b9548990ec399b06f764",
+        "d3a76500c0cc80e27392b1d3dba52b601b67e43e",
+        "39b6be84127ac150c9fefc314bb0ad19d380a0bc",
+        "f47fcf6b8ed8ea26ce2d87c0cff9a411a7d6770d",
+        "1cb47181d45e2e8050badfd3a5c58581b54bb1f7",
+        "1f134feb5fe4d935d5bf13adef82074093226ca6",
+        "4b3ec32eaa9658fb35c58f36ddc8b2fa1c6609ac",
+        "90a0382a746b60318bc2115d1aa8c7c423908afd",
+        "2cbc545d3f13e10dccc3fc8025e893762fc9021b",
+        "36ed867dc8fe41b8f665d24cb983e2b37270a2e2",
+        "3c4a3b32711d551941f08e50c0a6b5201ef4328f",
+        "fea0d8dc1c65e4c987781068dd9faba014d03866",
+        "89550a6ba96e954772be2d79fddae9ab154a8bf4"
       ]
     }
   ]
