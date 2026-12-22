@@ -2,7 +2,7 @@
 
 群星汇聚，彼此照亮。
 
-**[下载 Windows 64 位工作台 v1.2.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.2.0/TOPSTAR_Desktop_1.2.0.zip)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
+**[下载 Windows 64 位工作台 v1.3.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.3.0/TOPSTAR_Desktop_1.3.0.zip)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
 
 ## 第一次使用
 
@@ -17,6 +17,12 @@
 | 千回调色台 Tint 2.0 | 在 VTube Studio 中为适配的千回模型试色 |
 
 工作台压缩包只带启动程序。插件由你选择下载，无需登录 GitHub。类型只影响推荐，所有公开附件都可从发布页单独下载。请认准上方 ZIP 名称，GitHub 自动列出的 Source code 归档里没有启动程序。
+
+## 更换进入壁纸
+
+在「点击进入」画面左下角点 **更换壁纸**，选中壁纸后点「应用壁纸」。偏好保存在这台电脑的当前 Windows 用户下。原生程序刚启动时的短暂加载界面保持白色，所选背景用于接下来的进入与星轨校准画面。
+
+运营可通过「运营后台 → 进入壁纸」试排和导出，再把图片放入[壁纸上传目录](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/upload/main/wallpapers)。[制作规格与上传说明](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/tree/main/wallpapers)
 
 ## 日常更新
 
