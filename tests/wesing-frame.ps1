@@ -70,7 +70,7 @@ $cmd.RedirectStandardInput=$true
 $env:PYTHONIOENCODING='utf-8'
 $p=[Diagnostics.Process]::Start($cmd)
 $mem.Position=0
-$mem.CopyTo($p.StandardInput.BaseStream)
+$p.StandardInput.WriteLine([Convert]::ToBase64String($mem.ToArray()))
 $p.StandardInput.Close()
 $mem.Dispose()
 $p.WaitForExit()

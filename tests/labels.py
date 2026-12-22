@@ -1,7 +1,7 @@
-import sys,cv2,numpy as np
+import base64,sys,cv2,numpy as np
 from rapidocr_onnxruntime import RapidOCR
 # The disposable VM has no signed-in accounts. Never output actual OCR text, identifiers or login codes.
-pic = cv2.imdecode(np.frombuffer(sys.stdin.buffer.read(), np.uint8), cv2.IMREAD_COLOR)
+pic = cv2.imdecode(np.frombuffer(base64.b64decode(sys.stdin.buffer.read()), np.uint8), cv2.IMREAD_COLOR)
 assert pic is not None
 lines, _ = RapidOCR()(cv2.resize(pic, None, fx=2.0,fy=2.0))
 s = ''.join(x[1] for x in lines or []).replace(' ','')
