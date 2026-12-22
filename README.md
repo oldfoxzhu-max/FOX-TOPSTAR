@@ -1,13 +1,3 @@
-# TOP STAR 明日之星
+# TOP STAR · Windows 发布存档
 
-群星汇聚，彼此照亮。
-
-这里用于分发 Windows 版主播工作台和配套软件。程序面向 Windows 10 / 11 的 64 位电脑。
-
-## 主播使用
-
-从本仓库的[版本发布页](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)获取正式版本。解压完整的工作台压缩包后运行根目录的「双击启动 TOPSTAR.exe」。右上角「软件中心」用于启动常用工具、添加本机程序或检查更新。
-
-## 运营发布
-
-公开仓库只用于可公开分发的程序、校验信息和说明。请勿上传网站源码、密钥、账号文件、主播报表、打包工作目录或未经许可的作品。
+启动程序请从 [正式下载页](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases) 获取。此分支用于校验和打包，无需下载。
