@@ -8,7 +8,7 @@ jobs:
   clients:
     if: github.repository == 'oldfoxzhu-max/FOX-TOPSTAR' && github.actor == 'oldfoxzhu-max'
     runs-on: windows-latest
-    timeout-minutes: 16
+    timeout-minutes: 42
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,6 +16,6 @@ jobs:
       - name: Test the isolated Studio build against Tencent Windows clients
         shell: pwsh
         run: |
-          if ($env:TEST_PATH -eq 'scan') { ./tests/inspect-qq.ps1 } elseif ($env:TEST_PATH -eq 'wesing') { ./tests/wesing-check.ps1 } else { ./tests/player-check.ps1 }
+          if ($env:TEST_PATH -eq 'soak') { ./tests/long-qq.ps1 } elseif ($env:TEST_PATH -eq 'scan') { ./tests/inspect-qq.ps1 } elseif ($env:TEST_PATH -eq 'wesing') { ./tests/wesing-check.ps1 } else { ./tests/player-check.ps1 }
         env:
-          TEST_PATH: ${{ startsWith(github.event.head_commit.message, '[QQ]') && 'scan' || startsWith(github.event.head_commit.message, '[WeSing]') && 'wesing' || 'both' }}
+          TEST_PATH: ${{ startsWith(github.event.head_commit.message, '[SOAK]') && 'soak' || startsWith(github.event.head_commit.message, '[QQ]') && 'scan' || startsWith(github.event.head_commit.message, '[WeSing]') && 'wesing' || 'both' }}
