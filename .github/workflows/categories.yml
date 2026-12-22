@@ -1,0 +1,33 @@
+name: 更新公会插件分区
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: topstar-mapping
+  cancel-in-progress: false
+jobs:
+  assignments:
+    if: github.repository == 'oldfoxzhu-max/FOX-TOPSTAR' && github.event.issue.user.id == 294417270 && github.event.issue.title == '[TOPSTAR] 更新公会插件分区'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验分区和插件标识
+        run: python3 publish/assign.py
+      - name: 保存并确认变更
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog/categories.json
+          if ! git diff --cached --quiet; then
+            git commit -m "更新主播类型与公会插件的对应关系"
+            git push origin HEAD:main
+          fi
+          gh issue close "$ISSUE" --comment '分区已更新。主播重新打开公会插件即可同步，缓存可能需要几分钟刷新。'
+
