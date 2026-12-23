@@ -1,28 +1,28 @@
 {
-  "tag": "v1.6.0",
-  "payload": "ef2a2faffd6182dc0e1919fcaac65d799543b02c",
+  "tag": "v1.6.1",
+  "payload": "41389f48f2f4c44ec0cb5a5e8c1d6685ca7c3fe9",
   "items": [
     {
-      "name": "TOPSTAR_Desktop_1.6.0_Win64.exe",
-      "size": 46814720,
-      "sha256": "f1aa7e903dc4ca31cdc2760df6c31a21e74e4914a090cceb4a4a98ae48087916",
+      "name": "TOPSTAR_Desktop_1.6.1_Win64.exe",
+      "size": 46817280,
+      "sha256": "fc8f0a45a134becaab14cb4ece025857ed5bc41e5858e908d3004452c2566ffb",
       "parts": [
-        "c5c775d7db941cd59fbdb43d39943b495db15cd0",
-        "57ce54f90ec1c3b79ffc5fb95b2fc32abee80401",
-        "b6451f1f6bc4ce8c838bc305ca046d1af4e6d08a",
-        "9215a7881933e40ff4ce9af1bf66800f42a84a17",
-        "0d487e3bbc6d511e36b7e3f6a7092636d5f65807",
-        "08b17a14e2d5839feee664ba3022dce2bb872096",
-        "41f4cb4860ae1cc1a159ddfc0481cd997a5cc7be",
-        "bcdafbc498247a531623f87dd33e26e6bda31edf",
-        "ebfc367a22ae084a9469f43f284b291662bf8db2",
-        "9c1e1509c4c1c9235c1a6690470d2faab0778a55",
-        "ed02fdb72073a8bee3f4ddfcf23dfca3159ccbe2",
-        "52b407d3a0af52fb7a36c3c0af2c087bc66d9e6e",
-        "986ddf400c0e55924362a1b9fb942fd6774023b4",
-        "a8849f029deeebee60143ab0584918784869a4de",
-        "3cf439b0211a5573cc8f417c21aaa6ec82cebd7d",
-        "e5e67691d3309f7d40dbb4223d11fdd697b79dd2"
+        "3762beaa654d9e8837ededa1e8a5ce56e8f6af08",
+        "6a2ff3ad1f4fc13424ae912ac2486be72a1f6153",
+        "6b8641a400acb66bd053e6362421a1b9e046e7b6",
+        "6ec80c6faa04c2aea4f6450d3a8a6aa59331ff0c",
+        "6958a706703354d50d443c454f4e4d3f54e2d77b",
+        "b10ef0e32a896a517fd9b03b44892059e233d6a6",
+        "003e2ab016e98fc45dfb98a05e26dc1c305bad5e",
+        "979b800baf33b92973c71e7ea9180702f401d9bd",
+        "c7ea5882a854459c4aeba4c9cbcbbda0844d40cc",
+        "ee004a2c03cdc70abdc3458b434d0084a9793ad0",
+        "8093a5d1e1fab08cf23b029cbc735fa39d43b174",
+        "54f86b76556aafdd67193d85f2681c884a03b2f4",
+        "e234880c408a855aa8e75cc862aa1a46f5873a7e",
+        "4af76ac5c8c929d57184baa5263026149a117524",
+        "e01415d9977447d3292f08cfb70eb00833d5fa01",
+        "edbf3efc239656603bc9cf2184e9dbaa8ea02b88"
       ]
     }
   ]

@@ -46,3 +46,27 @@ if __name__=='__main__':
     notes = 'publish/studio.md' if studio else 'publish/notes.md'
     gh('release','create',m['tag'],*[str(f) for f in files],'--repo',repo,'--target',os.environ['GITHUB_SHA'],'--title',title,'--notes-file',notes,*(['--latest=false'] if studio else []))
     print('Published',gh('release','view',m['tag'],'--repo',repo,'--json','url','--jq','.url'))
+    # Update the public, desktop-only fallback index only after a successful stable release.
+    if not studio:
+        import base64
+        info=json.loads(gh('api','repos/'+repo+'/releases/tags/'+m['tag']))
+        trusted={41898282,294417270}
+        check(info['tag_name']==m['tag'] and not info['draft'] and not info['prerelease'] and info['author']['id'] in trusted,'Not stable')
+        name='TOPSTAR_Desktop_'+m['tag'][1:]+'_Win64.exe'
+        target=next(i for i in m['items'] if i['name']==name)
+        asset=next(i for i in info['assets'] if i['name']==name)
+        check(asset['state']=='uploaded' and asset['size']==target['size'] and asset['digest']=='sha256:'+target['sha256'] and asset['uploader']['id'] in trusted,'Invalid desktop metadata')
+        entry={k:asset[k] for k in ('id','name','size','state','digest')}
+        entry['uploader']={'id':asset['uploader']['id']}
+        data=[{'author':{'id':info['author']['id']},'assets':[entry],'draft':False,'prerelease':False}]
+        dest='catalog/desktop.json'
+        endpoint='repos/'+repo+'/contents/'+dest
+        prev=[]
+        if Path(dest).exists():
+            old=json.loads(gh('api',endpoint+'?ref=main'))
+            check(old['sha']==subprocess.check_output(['git','hash-object',dest],text=True).strip(),'Index changed')
+            prev=['-f','sha='+old['sha']]
+        check(gh('api','repos/'+repo+'/git/ref/heads/main','--jq','.object.sha')==os.environ['GITHUB_SHA'],'Newer commit on main; refresh the catalog separately')
+        content=base64.b64encode((json.dumps(data,indent=2)+'\n').encode()).decode()
+        gh('api','-X','PUT',endpoint,'-f','message=Refresh desktop update catalog '+m['tag'],'-f','branch=main','-f','content='+content,*prev)
+        print('Updated desktop catalog')
