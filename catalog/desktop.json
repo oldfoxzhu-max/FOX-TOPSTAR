@@ -1,0 +1,21 @@
+[
+  {
+    "author": {
+      "id": 41898282
+    },
+    "assets": [
+      {
+        "id": 929550628,
+        "name": "TOPSTAR_Desktop_1.6.1_Win64.exe",
+        "size": 46817280,
+        "state": "uploaded",
+        "digest": "sha256:fc8f0a45a134becaab14cb4ece025857ed5bc41e5858e908d3004452c2566ffb",
+        "uploader": {
+          "id": 41898282
+        }
+      }
+    ],
+    "draft": false,
+    "prerelease": false
+  }
+]
