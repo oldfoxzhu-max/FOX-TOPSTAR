@@ -2,15 +2,17 @@
 
 群星汇聚，彼此照亮。
 
-**[下载 Windows 64 位工作台 v1.4.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.4.0/TOPSTAR_Desktop_1.4.0_Win64.exe)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
+**[下载 Windows 64 位工作台 v1.5.9](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.5.9/TOPSTAR_Desktop_1.5.9_Win64.exe)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
 
 ## 从旧版升级
+
+**1.4.0 及以上**　保存编辑内容，按 **F8 → 检查更新 → 主播工作台 → 立即更新**。下载、校验、备份、替换和重启由客户端完成。原快捷方式仍可使用。请在下播后操作。
 
 如果用的是 1.2.0、1.3.0 或 1.3.1，请先保存当前编辑内容，保持旧版运行。把上面的新版 EXE 下载到另一个位置并双击，看到原位更新提示后确认路径，点「是」。重启后继续用原桌面快捷方式。如未看到提示，退出旧版，把新版放到原位置并保留旧文件名。
 
 ## 第一次使用
 
-1. 将上面的 EXE 放在自己的可写文件夹，双击启动。也可以下载 [ZIP 便携版](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.4.0/TOPSTAR_Desktop_1.4.0.zip)，先选「全部解压」，再双击 **双击启动 TOPSTAR.exe**。
+1. 将上面的 EXE 放在自己的可写文件夹，双击启动。也可以下载 [ZIP 便携版](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.5.9/TOPSTAR_Desktop_1.5.9.zip)，先选「全部解压」，再双击 **双击启动 TOPSTAR.exe**。
 2. 工作台需要联网和 Microsoft Edge WebView2 运行时。需要桌面快捷方式时，右键主程序，选择「发送到 → 桌面快捷方式」。
 3. 在首页底部点 **04 公会插件**，按最常播的内容选择类型。想看其他推荐时，点「切换类型」。
 4. 点「下载插件」，核对版本和大小后确认。下载完成后，到右上角四格图标打开的「软件中心」点「启动」。
@@ -20,9 +22,13 @@
 | [星轨点歌机 Studio 5.6.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/tag/studio-v5.6.0) | 从 QQ 音乐、全民 K 歌的可读列表选歌，支持观众十选一 |
 | 千回调色台 Tint 2.0 | 在 VTube Studio 中为适配的千回模型试色 |
 
-工作台压缩包只带启动程序。插件由你选择下载，无需登录 GitHub。类型只影响推荐，所有公开附件都可从发布页单独下载。请认准上方 ZIP 名称，GitHub 自动列出的 Source code 归档里没有启动程序。
+工作台压缩包内含启动程序。插件由你选择下载，无需登录 GitHub。类型只影响推荐，所有公开附件都可从发布页单独下载。请认准上方 ZIP 名称，GitHub 自动列出的 Source code 归档里没有启动程序。
 
-## 1.4.0 窗口与工作证
+## 桌面版 1.5.9
+
+雪山星轨首页提供栏目导航、我的数据、任务中心和主播商城。底部入口为个人工作证、公会活动、成长路线、公会插件和我的运营。点击右上角昵称，在菜单底部查看桌面版本。支持小窗口布局。保持同一台电脑、同一 Windows 用户和账号以沿用本机记录。请勿清除 WebView2 数据。
+
+## 窗口与工作证
 
 栏目导航随窗口高度变化。右上角四格图标打开软件中心，也可以按 F8。工作证会先准备好头像，再让头像跟工牌一起入场。选择「裁剪头像」或「更换头像」后，可以拖动、缩放或旋转图片。确认保存前不会提交裁剪结果。
 

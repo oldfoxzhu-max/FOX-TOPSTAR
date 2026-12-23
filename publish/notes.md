@@ -1,18 +1,43 @@
-# 明日之星 · Windows 1.4.0
+# 明日之星 · Windows 1.5.9
 
-**[下载工作台 1.4.0（Win64 EXE）](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.4.0/TOPSTAR_Desktop_1.4.0_Win64.exe)**　·　[备用 ZIP](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.4.0/TOPSTAR_Desktop_1.4.0.zip)
+**已安装 1.4.0 或更高版本** 请先保存编辑内容。按 **F8** 打开「软件中心」，点「检查更新」，在「主播工作台」一行点 **立即更新**。程序会下载、校验、备份、替换并重启，原来的快捷方式继续使用。请在下播后更新。
 
-### 从 1.2.0、1.3.0、1.3.1 升级
+**首次安装或没有「立即更新」按钮** 可直接[下载 Windows 64 位 EXE](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.5.9/TOPSTAR_Desktop_1.5.9_Win64.exe)，或下载[备用 ZIP](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.5.9/TOPSTAR_Desktop_1.5.9.zip) 后完整解压。1.2.0、1.3.0 和 1.3.1 用户可保存编辑内容，保持旧程序运行，下载新版 EXE 到其他位置并双击，看到原位更新提示后核对路径再确认。若无提示，请退出旧版，备份后将新版放到原位置并保留旧文件名。
 
-保存编辑内容，保持旧工作台打开。下载上面的 EXE 到另一个位置并双击，看到原位更新提示后，核对路径并点「是」。程序会替换原位置的工作台并重启，原快捷方式可以继续用。如果没有提示，请关闭工作台，把新版放到原位置并保留原文件名。
+### 本次更新
 
-### 以后怎么更新
+- 适配雪山星轨首页，突出栏目导航、我的数据、任务中心和主播商城。保留账号头像，首页无大幅人物立绘。
+- 桌面底栏保留个人工作证、公会活动、成长路线、公会插件、我的运营。修正网页备用入口对桌面编号的影响。
+- 优化小窗口的标题、星轨、菜单和窗口按钮间距。点右上角昵称，菜单底部可核对「桌面版 1.5.9」。
+- 继续使用原电脑上的成长记录和配置。请使用同一 Windows 用户及原账号，保留 WebView2 数据。
 
-点右上角的四格图标或按 F8 打开软件中心。在「主播工作台」行点「立即更新」，下载、校验、替换和重启会自动完成。目录不可写或校验失败时不会主动关闭旧版。主播的插件和壁纸配置保留。
+需要联网及 Microsoft Edge WebView2 运行时。自动更新需要能连接 GitHub。账号菜单里的「检查网页更新」只刷新站点内容。此版本未做代码签名，已做构建检查及模拟测试，尚未进行 Windows 真机升级验证。
 
-### 这次还改了哪些地方
+[下载 SHA-256 校验文件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.5.9/SHA256SUMS.txt)
 
-- 栏目导航随窗口高度调整，修复下方留白。取消窗口四周的白边，右上角使用透明背景。
-- 在「我的工作证」点「裁剪头像」调整现有照片，或选「更换头像」上传新照片。可拖动、缩放、旋转，确认后才提交。
-- 头像解码后再开始工牌入场。图片加载过慢或失败时，可手动重试。
-- 首页的「检查网页更新」只刷新网页，和桌面程序更新分开。
+<details>
+<summary>three.js 许可</summary>
+
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+</details>
