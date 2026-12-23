@@ -2,7 +2,7 @@
 
 群星汇聚，彼此照亮。
 
-**[下载 Windows 64 位工作台 v1.5.9](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.5.9/TOPSTAR_Desktop_1.5.9_Win64.exe)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
+**[下载 Windows 64 位工作台 v1.6.0](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.6.0/TOPSTAR_Desktop_1.6.0_Win64.exe)**　·　[所有版本与单独插件](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases)
 
 ## 从旧版升级
 
@@ -12,7 +12,7 @@
 
 ## 第一次使用
 
-1. 将上面的 EXE 放在自己的可写文件夹，双击启动。也可以下载 [ZIP 便携版](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.5.9/TOPSTAR_Desktop_1.5.9.zip)，先选「全部解压」，再双击 **双击启动 TOPSTAR.exe**。
+1. 将上面的 EXE 放在自己的可写文件夹，双击启动。也可以下载 [ZIP 便携版](https://github.com/oldfoxzhu-max/FOX-TOPSTAR/releases/download/v1.6.0/TOPSTAR_Desktop_1.6.0.zip)，先选「全部解压」，再双击 **双击启动 TOPSTAR.exe**。
 2. 工作台需要联网和 Microsoft Edge WebView2 运行时。需要桌面快捷方式时，右键主程序，选择「发送到 → 桌面快捷方式」。
 3. 在首页底部点 **04 公会插件**，按最常播的内容选择类型。想看其他推荐时，点「切换类型」。
 4. 点「下载插件」，核对版本和大小后确认。下载完成后，到右上角四格图标打开的「软件中心」点「启动」。
@@ -24,7 +24,9 @@
 
 工作台压缩包内含启动程序。插件由你选择下载，无需登录 GitHub。类型只影响推荐，所有公开附件都可从发布页单独下载。请认准上方 ZIP 名称，GitHub 自动列出的 Source code 归档里没有启动程序。
 
-## 桌面版 1.5.9
+## 桌面版 1.6.0
+
+**04 公会插件 → 直播互动** 已内置「猜猜这是什么？」和「猜猜这是 AI 吗？」。两款都能选图片或视频，每轮随机 10 题。打开游戏后用直播姬或 OBS 捕获浏览器窗口。首次打开请预留 60 MB 磁盘空间。
 
 雪山星轨首页提供栏目导航、我的数据、任务中心和主播商城。底部入口为个人工作证、公会活动、成长路线、公会插件和我的运营。点击右上角昵称，在菜单底部查看桌面版本。支持小窗口布局。保持同一台电脑、同一 Windows 用户和账号以沿用本机记录。请勿清除 WebView2 数据。
 

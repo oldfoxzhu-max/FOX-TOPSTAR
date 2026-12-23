@@ -1,13 +1,28 @@
 {
-  "tag": "v1.5.9",
-  "payload": "70799da5506eb29e4362de04de17d4c1feb38d58",
+  "tag": "v1.6.0",
+  "payload": "ef2a2faffd6182dc0e1919fcaac65d799543b02c",
   "items": [
     {
-      "name": "TOPSTAR_Desktop_1.5.9_Win64.exe",
-      "size": 1447936,
-      "sha256": "c0354f689bee42fb6890d1fb8f787cd8a19961f9b7a5c4cf12df7edf7d9db48c",
+      "name": "TOPSTAR_Desktop_1.6.0_Win64.exe",
+      "size": 46814720,
+      "sha256": "f1aa7e903dc4ca31cdc2760df6c31a21e74e4914a090cceb4a4a98ae48087916",
       "parts": [
-        "e22e3a01ca9ef4dfd12641f8582b9e7b1b340981"
+        "c5c775d7db941cd59fbdb43d39943b495db15cd0",
+        "57ce54f90ec1c3b79ffc5fb95b2fc32abee80401",
+        "b6451f1f6bc4ce8c838bc305ca046d1af4e6d08a",
+        "9215a7881933e40ff4ce9af1bf66800f42a84a17",
+        "0d487e3bbc6d511e36b7e3f6a7092636d5f65807",
+        "08b17a14e2d5839feee664ba3022dce2bb872096",
+        "41f4cb4860ae1cc1a159ddfc0481cd997a5cc7be",
+        "bcdafbc498247a531623f87dd33e26e6bda31edf",
+        "ebfc367a22ae084a9469f43f284b291662bf8db2",
+        "9c1e1509c4c1c9235c1a6690470d2faab0778a55",
+        "ed02fdb72073a8bee3f4ddfcf23dfca3159ccbe2",
+        "52b407d3a0af52fb7a36c3c0af2c087bc66d9e6e",
+        "986ddf400c0e55924362a1b9fb942fd6774023b4",
+        "a8849f029deeebee60143ab0584918784869a4de",
+        "3cf439b0211a5573cc8f417c21aaa6ec82cebd7d",
+        "e5e67691d3309f7d40dbb4223d11fdd697b79dd2"
       ]
     }
   ]
