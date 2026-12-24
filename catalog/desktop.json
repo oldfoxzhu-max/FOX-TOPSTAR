@@ -5,11 +5,11 @@
     },
     "assets": [
       {
-        "id": 929550628,
-        "name": "TOPSTAR_Desktop_1.6.1_Win64.exe",
-        "size": 46817280,
+        "id": 932627125,
+        "name": "TOPSTAR_Desktop_1.6.2_Win64.exe",
+        "size": 46817792,
         "state": "uploaded",
-        "digest": "sha256:fc8f0a45a134becaab14cb4ece025857ed5bc41e5858e908d3004452c2566ffb",
+        "digest": "sha256:f5956b25637eb6df6e5f5b2bf7ea29ed3949f5a4f42b7d41c3aaa351c39bde8f",
         "uploader": {
           "id": 41898282
         }
