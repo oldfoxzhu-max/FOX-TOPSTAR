@@ -1,29 +1,43 @@
 {
-  "tag": "v1.6.2",
-  "payload": "f30e1fb0d88517e0fc4635a97af322c17c5f5314",
+  "tag": "plugins-v1.5.1",
+  "payload": "fe1fa996f9ddeb83ef3ffcec5c65aecd223fcd50",
   "items": [
     {
       "parts": [
-        "087d3a8052b12171355ab9bcf66a01a0c5c0ddc0",
-        "055005d810390c03ad7dc5e65258d342252f2dde",
-        "855dc65605b31229bc38cf0f881eb5a0a67cd9df",
-        "4208a9e700f8e1227de0117a89e874ebf6b18ae3",
-        "5c29c3bf403952be4c43197110f20c1c3b977456",
-        "a807a6342f84e192b167563fd23588bbcf59c725",
-        "443a1a00f5753d2b36ca0db89f5a4dbd4432c23f",
-        "4500801f8a4328d6abdd7d1bbd9b17e2b0543b54",
-        "14b8f52d2726c04e5f7e0088642f901cfcb1bcec",
-        "04b92d7ce043be12305e4ae106312640e3e6edc4",
-        "4188e91a6a79db3a32466ac015f31b19b1af5c64",
-        "3f37b14fa965cdcbf547aa899021b1af07599028",
-        "eaf96e25de0ff6cd9ce01f6d3ad00997a5e82469",
-        "36d765ad80967ee3a36d53feb29cb654e1f6ae89",
-        "6652899622ec39283828ed988b8e3d7cd24e7534",
-        "8f24100d9e9e13de48cc02f5078aed80249dfc90"
+        "24d6a42e4b58a07623dc7f7875b9b91e0fab7fc6",
+        "b35e40a6a773d35f17280456202f4d134c6afddf",
+        "7f62168cacc61b72d0637e69a2b95fe4c6ddef9b",
+        "9434b7cac43e7a47c4ee9d585ee1e8fe2624878f",
+        "25ad9ce6712d825c75e377f04a7a21cc6a0ebd2e",
+        "f4f0d1ec9ad72c99a5841d2ac57d5021188901fb",
+        "1a8248cc40219e325c7da2425a1c7936cbcee501",
+        "604b83448b0b397f2165fc3b76925fc04cd8e5d3",
+        "fd12cf89cd595d7c43d5f1beec6e481b37825441",
+        "867fb2df52bac41dbb44c0d5eee6ab6ce66fbfe0",
+        "c263492f93f86ddc53ef6f0e5c1c63218a859588",
+        "2b9d159ab8789a2df6008a2d602cc34f6778df88"
       ],
-      "sha256": "f5956b25637eb6df6e5f5b2bf7ea29ed3949f5a4f42b7d41c3aaa351c39bde8f",
-      "size": 46817792,
-      "name": "TOPSTAR_Desktop_1.6.2_Win64.exe"
+      "name": "TOPSTAR_Water_1.5.1_Win64.exe",
+      "sha256": "18469e68e1914162851f2d48ba463433d4379c7c3740faf17d495c5e9e8304a5",
+      "size": 9118208
+    },
+    {
+      "parts": [
+        "a8aab7567ca59faa0f852985fe85e3e03e38fa8d",
+        "a461b16b344ee87a3ee7ce7194dda617c3a689a4",
+        "06958117ecc477c1aaab234c1e9602f32eefef94",
+        "fd9088d7a3cda00f44d9926664b3cf8945da93b9",
+        "d43f068602ee5c4bcec787ee6d976d37e9c27be1",
+        "729aef1628763d8359600cb6367d7f4887abe0c1",
+        "a4b39e61e280efb19a04bcf5559933dc294836bc",
+        "968a38606847acec94bd47120e4ad9c7a8cbb4de",
+        "605fe372d5ae0822332ba4018b7e3918ebf7086c",
+        "6f6d87ee655510635e4ac6aada7a49db399c9aba",
+        "35d75d52f21a21bbacf33f73785384e22ff7826f"
+      ],
+      "name": "TOPSTAR_Tree_1.0.1_Win64.exe",
+      "sha256": "e32e968159e9c4038b0f999163a5cc9f9ce1b283eb6e2a2b31e23f71e0761db2",
+      "size": 8280576
     }
   ]
 }

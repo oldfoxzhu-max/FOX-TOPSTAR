@@ -34,9 +34,18 @@ def build(manifest, root, parts):
 if __name__=='__main__':
     m=json.loads(Path('publish/release.json').read_text())
     check(os.environ.get('GITHUB_REPOSITORY')==repo and os.environ.get('GITHUB_ACTOR')=='oldfoxzhu-max','Owner required')
-    check(re.fullmatch(r'(?:studio-)?v[0-9]+\.[0-9]+\.[0-9]+',m['tag']),'Version')
+    check(re.fullmatch(r'(?:(?:studio|plugins)-)?v[0-9]+\.[0-9]+\.[0-9]+',m['tag']),'Version')
     check(re.fullmatch(r'[0-9a-f]{40}',m['payload']),'Payload')
     studio=m['tag'].startswith('studio-v')
+    plugins=m['tag'].startswith('plugins-v')
+    if plugins:
+        check(1<=len(m['items'])<=20,'Invalid plugin count')
+        keys=set()
+        for asset in m['items']:
+            match=re.fullmatch(r'TOPSTAR_([a-zA-Z][a-zA-Z0-9-]{0,29})_([0-9]+(?:[.][0-9]+){1,3})_Win64[.]exe',asset['name'])
+            check(match and match[1].lower() not in {'studio','desktop'}|keys, 'Plugin name')
+            keys.add(match[1].lower())
+            check(all(str(int(v))==v and int(v)<=65535 for v in match[2].split('.')),'Plugin version')
     if studio:
         check(len(m['items'])==1 and m['items'][0]['name']=='TOPSTAR_Studio_'+m['tag'][8:]+'.exe','Studio version')
     subprocess.run(['git','fetch','--quiet','--no-tags','--depth=1','origin',m['payload']],check=True)
@@ -44,10 +53,21 @@ if __name__=='__main__':
     print('All assets verified',flush=True)
     title = 'TOPSTAR Studio · '+m['tag'][8:] if studio else 'TOP STAR 明日之星 · '+m['tag']
     notes = 'publish/studio.md' if studio else 'publish/notes.md'
-    gh('release','create',m['tag'],*[str(f) for f in files],'--repo',repo,'--target',os.environ['GITHUB_SHA'],'--title',title,'--notes-file',notes,*(['--latest=false'] if studio else []))
+    if plugins:
+        title='TOPSTAR 直播互动插件 · '+' / '.join(i['name'][8:-10].replace('_',' ') for i in m['items'])
+        notes='publish/plugins.md'
+    gh('release','create',m['tag'],*[str(f) for f in files],'--repo',repo,'--target',os.environ['GITHUB_SHA'],'--title',title,'--notes-file',notes,*(['--latest=false'] if studio or plugins else []))
     print('Published',gh('release','view',m['tag'],'--repo',repo,'--json','url','--jq','.url'))
     # Update the public, desktop-only fallback index only after a successful stable release.
-    if not studio:
+    if plugins:
+        info=json.loads(gh('api','repos/'+repo+'/releases/tags/'+m['tag']))
+        trusted={41898282,294417270}
+        check(info['tag_name']==m['tag'] and not info['draft'] and not info['prerelease'] and info['author']['id'] in trusted,'Not stable')
+        for item in m['items']:
+            asset=next(i for i in info['assets'] if i['name']==item['name'])
+            check(asset['state']=='uploaded' and asset['size']==item['size'] and asset['digest']=='sha256:'+item['sha256'] and asset['uploader']['id'] in trusted,'Plugin verification failed')
+            print('Verified',asset['name'],asset['id'],asset['digest'],flush=True)
+    if not studio and not plugins:
         import base64
         info=json.loads(gh('api','repos/'+repo+'/releases/tags/'+m['tag']))
         trusted={41898282,294417270}
